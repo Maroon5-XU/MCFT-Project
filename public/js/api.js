@@ -96,8 +96,22 @@ function normalizeEmployee(employee) {
     const firstName = employee.first_name || '';
     const lastName = employee.last_name || '';
 
+    // department / position are looked up from their own collections.
+    // Older employees that still hold plain text are matched by name.
+    const departmentId =
+        employee.department_id ||
+        orgNames.departmentIdByName.get(employee.department) || null;
+
+    const positionId =
+        employee.position_id ||
+        orgNames.positionIdByName.get(employee.position) || null;
+
     return {
         ...employee,
+        department_id: departmentId,
+        position_id: positionId,
+        department: orgNames.departmentNameById.get(departmentId) ?? employee.department ?? null,
+        position: orgNames.positionNameById.get(positionId) ?? employee.position ?? null,
         first_name: firstName,
         last_name: lastName,
         full_name: [firstName, lastName]
@@ -124,6 +138,10 @@ function employeeWriteData(values) {
     }
 
     delete data.full_name;
+
+    // Department and position are saved as department_id / position_id only.
+    delete data.department;
+    delete data.position;
 
     return data;
 }
@@ -541,6 +559,132 @@ async function addEmployeeWithNumber(employeeData) {
 
 
 // =========================
+// DEPARTMENTS AND POSITIONS
+// Collection: departments  { name }
+// Collection: positions    { name }
+// An employee stores department_id and position_id (foreign keys).
+// normalizeEmployee() adds the names back for display, using the lookups
+// below, so call await loadOrgLookups() before normalizing employees.
+// =========================
+
+const DEFAULT_DEPARTMENTS = [
+    'Technical Services and Operations',
+    'Human Resources and Training',
+    'Sales and Customer Relations',
+    'Finance, Administration, and Procurement',
+    'Information Technology and Systems Support'
+];
+
+const DEFAULT_POSITIONS = [
+    'General Manager',
+    'Technical Services and Operations Manager',
+    'Technical Supervisor',
+    'Service Technician or Engineer',
+    'Service Coordinator',
+    'Training Manager',
+    'Training Officer',
+    'Sales and Customer Relations Manager',
+    'Sales or Customer Relations Officer',
+    'Finance, Administration, and Procurement Manager',
+    'Finance, Administrative, and Procurement Staff',
+    'IT and Systems Support Manager',
+    'System Administrator'
+];
+
+const orgNames = {
+    departments: [],
+    positions: [],
+    departmentNameById: new Map(),
+    positionNameById: new Map(),
+    departmentIdByName: new Map(),
+    positionIdByName: new Map()
+};
+
+let orgPromise = null;
+
+async function commitInChunks(writes) {
+    for (let i = 0; i < writes.length; i += 400) {
+        const batch = fs.batch();
+        for (const write of writes.slice(i, i + 400)) write(batch);
+        await batch.commit();
+    }
+}
+
+// First run only (a collection is empty): creates the default departments /
+// positions, and gives employees that still hold plain text a department_id /
+// position_id. The old text fields are left in place, untouched.
+async function seedOrgAndMigrate(departmentsEmpty, positionsEmpty) {
+    const employees = await listAll('employees');
+
+    const departmentNames = new Set(departmentsEmpty ? DEFAULT_DEPARTMENTS : []);
+    const positionNames = new Set(positionsEmpty ? DEFAULT_POSITIONS : []);
+
+    for (const e of employees) {
+        if (!e.department_id && e.department) departmentNames.add(e.department);
+        if (!e.position_id && e.position) positionNames.add(e.position);
+    }
+
+    const writes = [];
+
+    for (const name of departmentNames) {
+        writes.push(batch => batch.set(
+            fs.collection('departments').doc(slugId(name)), { name }, { merge: true }
+        ));
+    }
+    for (const name of positionNames) {
+        writes.push(batch => batch.set(
+            fs.collection('positions').doc(slugId(name)), { name }, { merge: true }
+        ));
+    }
+
+    for (const e of employees) {
+        const links = {};
+        if (!e.department_id && e.department) links.department_id = slugId(e.department);
+        if (!e.position_id && e.position) links.position_id = slugId(e.position);
+
+        if (Object.keys(links).length) {
+            writes.push(batch => batch.update(fs.collection('employees').doc(e.id), links));
+        }
+    }
+
+    await commitInChunks(writes);
+}
+
+// Loads (once per page) the department and position names.
+function loadOrgLookups() {
+    if (!orgPromise) {
+        orgPromise = (async () => {
+            let [departments, positions] = await Promise.all([
+                listAll('departments'),
+                listAll('positions')
+            ]);
+
+            if (departments.length === 0 || positions.length === 0) {
+                await seedOrgAndMigrate(departments.length === 0, positions.length === 0);
+
+                [departments, positions] = await Promise.all([
+                    listAll('departments'),
+                    listAll('positions')
+                ]);
+            }
+
+            orgNames.departments = sortBy(departments, 'name');
+            orgNames.positions = sortBy(positions, 'name');
+            orgNames.departmentNameById = new Map(departments.map(d => [d.id, d.name]));
+            orgNames.positionNameById = new Map(positions.map(p => [p.id, p.name]));
+            orgNames.departmentIdByName = new Map(departments.map(d => [d.name, d.id]));
+            orgNames.positionIdByName = new Map(positions.map(p => [p.name, p.id]));
+        })().catch(error => {
+            orgPromise = null;
+            throw error;
+        });
+    }
+
+    return orgPromise;
+}
+
+
+// =========================
 // MAIN DATA API
 // =========================
 
@@ -630,6 +774,8 @@ const api = {
     // =========================
 
     async getAllEmployees(filters = {}) {
+        await loadOrgLookups();
+
         let rows = (
             await listAll('employees')
         ).map(normalizeEmployee);
@@ -652,15 +798,15 @@ const api = {
             );
         }
 
-        if (filters.department) {
+        if (filters.department_id) {
             rows = rows.filter(
-                e => e.department === filters.department
+                e => e.department_id === filters.department_id
             );
         }
 
-        if (filters.position) {
+        if (filters.position_id) {
             rows = rows.filter(
-                e => e.position === filters.position
+                e => e.position_id === filters.position_id
             );
         }
 
@@ -678,6 +824,8 @@ const api = {
                 'last_name',
                 'full_name',
                 'email',
+                'department_id',
+                'position_id',
                 'department',
                 'position',
                 'status',
@@ -787,6 +935,8 @@ async deleteEmployee(id) {
 
 
     async getEmployeeProfile(employeeId) {
+        await loadOrgLookups();
+
         const [employee, certifications, programRows, skillRows] = await Promise.all([
             getOne('employees', employeeId).then(normalizeEmployee),
 
@@ -844,6 +994,8 @@ async deleteEmployee(id) {
 
 
     async getAllCertifications() {
+        await loadOrgLookups();
+
         const [certifications, employeeRows, programRows, skillRows] = await Promise.all([
             listAll('certifications'),
             listAll('employees'),
@@ -935,6 +1087,44 @@ async deleteEmployee(id) {
     // =========================
     // TRAINING PROGRAMS
     // =========================
+
+    // =========================
+    // DEPARTMENTS AND POSITIONS
+    // =========================
+
+    async getDepartments() {
+        await loadOrgLookups();
+        return [...orgNames.departments];
+    },
+
+    async getPositions() {
+        await loadOrgLookups();
+        return [...orgNames.positions];
+    },
+
+    async addDepartment(name) {
+        await loadOrgLookups();
+
+        if (orgNames.departments.some(d => d.name.toLowerCase() === name.toLowerCase())) {
+            throw new Error('That department already exists.');
+        }
+
+        const created = await insertOne('departments', { name });
+        orgPromise = null;
+        return created;
+    },
+
+    async addPosition(name) {
+        await loadOrgLookups();
+
+        if (orgNames.positions.some(p => p.name.toLowerCase() === name.toLowerCase())) {
+            throw new Error('That position already exists.');
+        }
+
+        const created = await insertOne('positions', { name });
+        orgPromise = null;
+        return created;
+    },
 
     async getSkills() {
         return sortBy(await listAll('skills'), 'name');

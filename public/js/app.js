@@ -59,8 +59,8 @@ async function loadEmployees(searchText) {
     try {
         const employees = (await api.getAllEmployees({
             search: searchText,
-            department: document.getElementById('dashboard-department').value,
-            position: document.getElementById('dashboard-position').value,
+            department_id: document.getElementById('dashboard-department').value,
+            position_id: document.getElementById('dashboard-position').value,
             status: document.getElementById('dashboard-status').value
         })).slice(0, 10);
 
@@ -101,31 +101,6 @@ function setupSearchBox() {
     });
 }
 
-// Same departments as the Employees page.
-const departments = [
-    "Technical Services and Operations",
-    "Human Resources and Training",
-    "Sales and Customer Relations",
-    "Finance, Administration, and Procurement",
-    "Information Technology and Systems Support"
-];
-
-const positions = [
-    "General Manager",
-    "Technical Services and Operations Manager",
-    "Technical Supervisor",
-    "Service Technician or Engineer",
-    "Service Coordinator",
-    "Training Manager",
-    "Training Officer",
-    "Sales and Customer Relations Manager",
-    "Sales or Customer Relations Officer",
-    "Finance, Administration, and Procurement Manager",
-    "Finance, Administrative, and Procurement Staff",
-    "IT and Systems Support Manager",
-    "System Administrator"
-];
-
 const QUICK_ACTIONS = {
     'add-employee': {
         title: 'Add Employee',
@@ -133,8 +108,8 @@ const QUICK_ACTIONS = {
             { name: 'first_name',   label: 'First name',     type: 'text', required: true },
             { name: 'last_name',    label: 'Last name',      type: 'text', required: true },
             { name: 'email',       label: 'Email',           type: 'email' },
-            { name: 'department',  label: 'Department',      type: 'select', options: departments, required: true },
-            { name: 'position',    label: 'Position',        type: 'select', options: positions, required: true },
+            { name: 'department_id', label: 'Department',   type: 'department', required: true },
+            { name: 'position_id',   label: 'Position',     type: 'position', required: true },
             { name: 'status',      label: 'Status',          type: 'select', options: ['Active', 'Inactive', 'Terminated'], required: true }
         ],
         save: function (values) { return api.addEmployee(values); }
@@ -169,7 +144,7 @@ const QUICK_ACTIONS = {
         }
     }
 };
-function buildFieldHtml(field, employees) {
+function buildFieldHtml(field, employees, lookups) {
     const id = 'field-' + field.name;
     let input = '';
 
@@ -178,6 +153,13 @@ function buildFieldHtml(field, employees) {
         for (const e of employees) {
             input += '<option value="' + makeSafe(e.id) + '">' +
                      makeSafe(e.full_name) + ' (' + makeSafe(e.employee_no) + ')</option>';
+        }
+        input += '</select>';
+    } else if (field.type === 'department' || field.type === 'position') {
+        const items = field.type === 'department' ? lookups.departments : lookups.positions;
+        input = '<select id="' + id + '"><option value="">Choose ' + field.type + '...</option>';
+        for (const item of items) {
+            input += '<option value="' + makeSafe(item.id) + '">' + makeSafe(item.name) + '</option>';
         }
         input += '</select>';
     } else if (field.type === 'select') {
@@ -229,9 +211,19 @@ async function openQuickAction(actionKey) {
             return;
         }
     }
+    const lookups = { departments: [], positions: [] };
+    if (action.fields.some(f => f.type === 'department' || f.type === 'position')) {
+        try {
+            lookups.departments = await api.getDepartments();
+            lookups.positions = await api.getPositions();
+        } catch (error) {
+            alert('Could not load departments and positions: ' + error.message);
+            return;
+        }
+    }
     let fieldsHtml = '';
     for (const f of action.fields) {
-        fieldsHtml += buildFieldHtml(f, employees);
+        fieldsHtml += buildFieldHtml(f, employees, lookups);
     }
 
     const overlay = document.createElement('div');
@@ -347,19 +339,22 @@ function currentSearch() {
     return document.getElementById('employee-search-input').value.trim();
 }
 
-// Fills the Department / Position filters from the employees that actually exist.
+// Fills the Department / Position filters from their own collections.
 async function loadFilterOptions() {
-    const employees = await api.getAllEmployees();
-    for (const [id, key, title] of [
-        ['dashboard-department', 'department', 'Department'],
-        ['dashboard-position', 'position', 'Position']
+    const [departments, positions] = await Promise.all([
+        api.getDepartments(),
+        api.getPositions()
+    ]);
+
+    for (const [id, items, title] of [
+        ['dashboard-department', departments, 'Department'],
+        ['dashboard-position', positions, 'Position']
     ]) {
         const select = document.getElementById(id);
         const chosen = select.value;
         select.replaceChildren(new Option(title, ''));
-        const values = [...new Set(employees.map(item => item[key]).filter(Boolean))].sort();
-        for (const value of values) select.add(new Option(value, value));
-        select.value = values.includes(chosen) ? chosen : '';
+        for (const item of items) select.add(new Option(item.name, item.id));
+        select.value = items.some(item => item.id === chosen) ? chosen : '';
     }
 }
 

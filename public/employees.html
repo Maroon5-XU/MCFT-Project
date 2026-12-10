@@ -227,34 +227,12 @@
 
                 <label>
                     <span>Department *</span>
-                    <select id="add-emp-department" required>
-                        <option value=""></option>
-                        <option>Technical Services and Operations</option>
-                        <option>Human Resources and Training</option>
-                        <option>Sales and Customer Relations</option>
-                        <option>Finance, Administration, and Procurement</option>
-                        <option>Information Technology and Systems Support</option>
-                    </select>
+                    <select id="add-emp-department" required></select>
                 </label>
 
                 <label>
                     <span>Position *</span>
-                    <select id="add-emp-position" required>
-                        <option value=""></option>
-                        <option>General Manager</option>
-                        <option>Technical Services and Operations Manager</option>
-                        <option>Technical Supervisor</option>
-                        <option>Service Technician or Engineer</option>
-                        <option>Service Coordinator</option>
-                        <option>Training Manager</option>
-                        <option>Training Officer</option>
-                        <option>Sales and Customer Relations Manager</option>
-                        <option>Sales or Customer Relations Officer</option>
-                        <option>Finance, Administration, and Procurement Manager</option>
-                        <option>Finance, Administrative, and Procurement Staff</option>
-                        <option>IT and Systems Support Manager</option>
-                        <option>System Administrator</option>
-                    </select>
+                    <select id="add-emp-position" required></select>
                 </label>
 
                 <label>
@@ -297,63 +275,42 @@
                 <label>
                     <span>First Name *</span>
                     <input type="text" id="edit-emp-name" maxlength="150" required>
+                </label>
 
-                    <label>
+                <label>
+                    <span>Last Name *</span>
+                    <input type="text" id="edit-emp-last-name" maxlength="150" required>
+                </label>
 
-                        <label>
-                            <span>Last Name *</span>
-                            <input type="text" id="edit-emp-last-name" maxlength="150" required>
-                        </label>
-                        <label>
-                            <span>Company Email</span>
-                            <input type="email" id="edit-emp-email" maxlength="150">
-                        </label>
+                <label>
+                    <span>Company Email</span>
+                    <input type="email" id="edit-emp-email" maxlength="150">
+                </label>
 
-                        <label>
-                            <span>Department *</span>
-                            <select id="edit-emp-department" required>
-                                <option>Technical Services and Operations</option>
-                                <option>Human Resources and Training</option>
-                                <option>Sales and Customer Relations</option>
-                                <option>Finance, Administration, and Procurement</option>
-                                <option>Information Technology and Systems Support</option>
-                            </select>
-                        </label>
+                <label>
+                    <span>Department *</span>
+                    <select id="edit-emp-department" required></select>
+                </label>
 
-                        <label>
-                            <span>Position *</span>
-                            <select id="edit-emp-position" required>
-                                <option value=""></option>
-                                <option>General Manager</option>
-                                <option>Technical Services and Operations Manager</option>
-                                <option>Technical Supervisor</option>
-                                <option>Service Technician or Engineer</option>
-                                <option>Service Coordinator</option>
-                                <option>Training Manager</option>
-                                <option>Training Officer</option>
-                                <option>Sales and Customer Relations Manager</option>
-                                <option>Sales or Customer Relations Officer</option>
-                                <option>Finance, Administration, and Procurement Manager</option>
-                                <option>Finance, Administrative, and Procurement Staff</option>
-                                <option>IT and Systems Support Manager</option>
-                                <option>System Administrator</option>
-                            </select>
-                        </label>
+                <label>
+                    <span>Position *</span>
+                    <select id="edit-emp-position" required></select>
+                </label>
 
-                        <label>
-                            <span>Employment Status *</span>
-                            <select id="edit-emp-status" required>
-                                <option value="Active">Active</option>
-                                <option value="Inactive">Inactive</option>
-                            </select>
-                        </label>
+                <label>
+                    <span>Employment Status *</span>
+                    <select id="edit-emp-status" required>
+                        <option value="Active">Active</option>
+                        <option value="Inactive">Inactive</option>
+                    </select>
+                </label>
 
-                        <p class="modal-error" id="edit-emp-error"></p>
+                <p class="modal-error" id="edit-emp-error"></p>
 
-                        <div class="mcft-modal-actions">
-                            <button type="button" class="table-btn" onclick="closeEditEmployeeModal()">Cancel</button>
-                            <button type="submit" class="primary-pill-btn" id="edit-emp-save-btn">Save Changes</button>
-                        </div>
+                <div class="mcft-modal-actions">
+                    <button type="button" class="table-btn" onclick="closeEditEmployeeModal()">Cancel</button>
+                    <button type="submit" class="primary-pill-btn" id="edit-emp-save-btn">Save Changes</button>
+                </div>
             </form>
         </div>
     </div>

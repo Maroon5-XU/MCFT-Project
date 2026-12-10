@@ -31,23 +31,48 @@ let allEmployees = [];
 let selectedEmployeeId = null;
 
 
+// Fills a <select> with { id, name } rows (the option value is the id).
+function fillIdSelect(select, placeholder, items) {
+    const chosen = select.value;
+
+    select.replaceChildren(new Option(placeholder, ''));
+    for (const item of items) select.add(new Option(item.name, item.id));
+
+    select.value = items.some(item => item.id === chosen) ? chosen : '';
+}
+
+// Department / Position dropdowns come from their own collections.
+async function loadOrgOptions() {
+    const [departments, positions] = await Promise.all([
+        api.getDepartments(),
+        api.getPositions()
+    ]);
+
+    fillIdSelect(document.getElementById('filter-dept'), 'All Departments', departments);
+    fillIdSelect(document.getElementById('add-emp-department'), 'Select department...', departments);
+    fillIdSelect(document.getElementById('edit-emp-department'), 'Select department...', departments);
+    fillIdSelect(document.getElementById('add-emp-position'), 'Select position...', positions);
+    fillIdSelect(document.getElementById('edit-emp-position'), 'Select position...', positions);
+}
+
+
 async function loadDirectory() {
     const tbody = document.getElementById('emp-directory-rows');
 
     const search = document.getElementById('emp-page-search').value.trim();
-    const department = document.getElementById('filter-dept').value;
+    const department_id = document.getElementById('filter-dept').value;
     const status = document.getElementById('filter-status').value;
 
     try {
         const list = await api.getAllEmployees({
             search,
-            department,
+            department_id,
             status
         });
 
         allEmployees = list;
 
-        if (!search && !department && !status) {
+        if (!search && !department_id && !status) {
             const activeCount = list.filter(
                 emp => emp.status === 'Active'
             ).length;
@@ -280,9 +305,9 @@ async function saveAddEmployee(event) {
 
         email: document.getElementById('add-emp-email').value.trim() || null,
 
-        department: document.getElementById('add-emp-department').value,
+        department_id: document.getElementById('add-emp-department').value,
 
-        position: document.getElementById('add-emp-position').value.trim(),
+        position_id: document.getElementById('add-emp-position').value,
 
         status: document.getElementById('add-emp-status').value
     };
@@ -326,23 +351,13 @@ function openEditEmployeeModal(emp) {
         emp.email || '';
 
     document.getElementById('edit-emp-position').value =
-        emp.position || '';
+        emp.position_id || '';
 
     document.getElementById('edit-emp-status').value =
         emp.status || 'Active';
 
-    const departmentSelect =
-        document.getElementById('edit-emp-department');
-
-    departmentSelect.value = emp.department || '';
-
-    if (emp.department && departmentSelect.value !== emp.department) {
-        departmentSelect.add(
-            new Option(emp.department, emp.department)
-        );
-
-        departmentSelect.value = emp.department;
-    }
+    document.getElementById('edit-emp-department').value =
+        emp.department_id || '';
 
     document.getElementById('edit-employee-modal').style.display = 'flex';
 }
@@ -372,9 +387,9 @@ async function saveEditEmployee(event) {
 
         email: document.getElementById('edit-emp-email').value.trim() || null,
 
-        department: document.getElementById('edit-emp-department').value,
+        department_id: document.getElementById('edit-emp-department').value,
 
-        position: document.getElementById('edit-emp-position').value.trim(),
+        position_id: document.getElementById('edit-emp-position').value,
 
         status: document.getElementById('edit-emp-status').value
     };
@@ -558,6 +573,12 @@ document.addEventListener('DOMContentLoaded', async function () {
         await loadTrainingPrograms();
     } catch (error) {
         console.error('Failed to load training programs:', error);
+    }
+
+    try {
+        await loadOrgOptions();
+    } catch (error) {
+        console.error('Failed to load departments and positions:', error);
     }
 
     await loadDirectory();
