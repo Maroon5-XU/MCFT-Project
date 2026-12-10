@@ -1,0 +1,40 @@
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 9px 16px;
+  color: var(--ink);
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+  background: var(--surface);
+  border: 1px solid #c9c9c9;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+}
+
+.button:hover {
+  color: var(--pink-ink);
+  border-color: var(--pink-ink);
+}
+
+.button:disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+.button svg {
+  width: 15px;
+  height: 15px;
+}
+
+.danger {
+  color: var(--red-ink);
+}
+
+.danger:hover {
+  color: #fff;
+  background: var(--red-ink);
+  border-color: var(--red-ink);
+}

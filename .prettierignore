@@ -4,3 +4,5 @@ coverage
 legacy
 playwright-report
 test-results
+apps/api/src/db/schema.ts
+supabase/config.jsonc

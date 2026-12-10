@@ -9,6 +9,9 @@
   },
   "scripts": {
     "dev": "pnpm --parallel --filter @mcft/web --filter @mcft/api dev",
+    "dev:auth": "pnpm --filter @mcft/api dev:auth",
+    "db:reset": "pnpm --filter @mcft/api db:reset",
+    "demo-users": "pnpm --filter @mcft/api demo-users",
     "build": "pnpm -r build",
     "typecheck": "pnpm -r typecheck",
     "lint": "eslint .",

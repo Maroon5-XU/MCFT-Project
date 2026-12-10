@@ -1,9 +1,14 @@
 import type { RouteObject } from 'react-router';
+import { RequireAuth } from './auth/RequireAuth';
+import { RequireRole } from './auth/RequireRole';
 import { AppShell } from './components/layout/AppShell';
 import { DashboardPage } from './features/dashboard/DashboardPage';
+import { ReferenceResourcePage } from './features/settings/ReferenceResourcePage';
+import { SettingsIndexPage } from './features/settings/SettingsIndexPage';
 import type { PageHandle } from './lib/pageHandle';
-import { DASHBOARD_NAV, SECTION_NAV, SETTINGS_NAV } from './navigation';
+import { DASHBOARD_NAV, PROFILE_NAV, SECTION_NAV, SETTINGS_NAV } from './navigation';
 import { ComingSoonPage } from './pages/ComingSoonPage';
+import { LoginPage } from './pages/LoginPage';
 import { NotFoundPage } from './pages/NotFoundPage';
 import { RouteErrorPage } from './pages/RouteErrorPage';
 
@@ -12,12 +17,18 @@ const dashboardHandle: PageHandle = {
   subtitle: DASHBOARD_NAV.subtitle,
 };
 
+const settingsHandle: PageHandle = { title: SETTINGS_NAV.label, subtitle: SETTINGS_NAV.subtitle };
 const notFoundHandle: PageHandle = { title: 'Page not found', subtitle: '' };
 
 export const routes: RouteObject[] = [
+  { path: '/login', element: <LoginPage />, errorElement: <RouteErrorPage /> },
   {
     path: '/',
-    element: <AppShell />,
+    element: (
+      <RequireAuth>
+        <AppShell />
+      </RequireAuth>
+    ),
     errorElement: <RouteErrorPage />,
     children: [
       {
@@ -25,11 +36,29 @@ export const routes: RouteObject[] = [
         errorElement: <RouteErrorPage />,
         children: [
           { index: true, element: <DashboardPage />, handle: dashboardHandle },
-          ...[...SECTION_NAV, SETTINGS_NAV].map((item): RouteObject => ({
+          ...[PROFILE_NAV, ...SECTION_NAV].map((item): RouteObject => ({
             path: item.path.slice(1),
-            element: <ComingSoonPage label={item.label} />,
+            element: (
+              <RequireRole roles={item.roles}>
+                <ComingSoonPage label={item.label} />
+              </RequireRole>
+            ),
             handle: { title: item.label, subtitle: item.subtitle } satisfies PageHandle,
           })),
+          {
+            path: 'settings',
+            handle: settingsHandle,
+            element: (
+              <RequireRole roles={SETTINGS_NAV.roles}>
+                <SettingsIndexPage />
+              </RequireRole>
+            ),
+          },
+          {
+            path: 'settings/:resource',
+            handle: settingsHandle,
+            element: <ReferenceResourcePage />,
+          },
           { path: '*', element: <NotFoundPage />, handle: notFoundHandle },
         ],
       },

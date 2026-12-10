@@ -1,22 +1,37 @@
 import cors from 'cors';
-import express, { type Express } from 'express';
+import express, { Router, type Express } from 'express';
 import { rateLimit } from 'express-rate-limit';
 import helmet from 'helmet';
 import type { Logger } from 'pino';
 import { pinoHttp } from 'pino-http';
+import { authenticate } from './auth/middleware';
+import type { TokenVerifier } from './auth/tokens';
 import type { Config } from './config';
+import type { Database } from './db';
 import { AppError } from './errors';
 import { errorHandler, notFound } from './middleware/errorHandler';
 import { REQUEST_ID_HEADER, getRequestId, requestId } from './middleware/requestId';
 import { healthRouter } from './routes/health';
+import { meRouter } from './routes/me';
+import { referenceRouter } from './routes/reference';
 
 export const API_PREFIX = '/api/v1';
 const JSON_BODY_LIMIT = '100kb';
 
-export function createApp(config: Config, logger: Logger): Express {
+export interface AppDeps {
+  config: Config;
+  logger: Logger;
+  db: Database;
+  /** Injected so tests and local development can use their own signing keys. */
+  verifyToken: TokenVerifier;
+}
+
+export function createApp({ config, logger, db, verifyToken }: AppDeps): Express {
   const app = express();
 
   app.disable('x-powered-by');
+  // ETags here carry record versions for If-Match; Express's automatic body hashes would clash.
+  app.set('etag', false);
   // Vercel and most hosts sit behind exactly one proxy; trusting it gives rate limiting the real IP.
   app.set('trust proxy', config.NODE_ENV === 'production' ? 1 : false);
 
@@ -51,6 +66,18 @@ export function createApp(config: Config, logger: Logger): Express {
   app.use(express.json({ limit: JSON_BODY_LIMIT }));
 
   app.use(API_PREFIX, healthRouter());
+
+  // Everything below requires a signed-in user with an active account.
+  const protectedApi = Router();
+  protectedApi.use(authenticate({ db, verifyToken, logger }));
+  protectedApi.use((_req, res, next) => {
+    // Responses hold personal data: never let a shared cache keep them.
+    res.set('Cache-Control', 'no-store');
+    next();
+  });
+  protectedApi.use(meRouter({ db }));
+  protectedApi.use(referenceRouter({ db }));
+  app.use(API_PREFIX, protectedApi);
 
   app.use(notFound);
   app.use(errorHandler(logger));

@@ -17,6 +17,19 @@ jobs:
     name: Type-check, lint, test, build
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    services:
+      # API integration tests build a throwaway database here (see apps/api/test/globalSetup.ts).
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_PASSWORD: postgres
+        ports:
+          - 54322:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
     steps:
       - uses: actions/checkout@v4
 

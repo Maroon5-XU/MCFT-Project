@@ -1,7 +1,8 @@
 import { NavLink } from 'react-router';
 import logoUrl from '../../assets/mcft-logo.webp';
+import { hasRole, useMe } from '../../auth/authContext';
 import { cx } from '../../lib/cx';
-import { DASHBOARD_NAV, SECTION_NAV, SETTINGS_NAV, type NavItem } from '../../navigation';
+import { MAIN_NAV, SETTINGS_NAV, type NavItem } from '../../navigation';
 import styles from './Sidebar.module.css';
 
 function SidebarLink({ item }: { item: NavItem }) {
@@ -22,6 +23,9 @@ function SidebarLink({ item }: { item: NavItem }) {
 }
 
 export function Sidebar() {
+  const me = useMe();
+  const items = MAIN_NAV.filter((item) => hasRole(me, item.roles));
+
   return (
     <aside className={styles.sidebar}>
       <nav className={styles.nav} aria-label="Main">
@@ -29,15 +33,17 @@ export function Sidebar() {
           <img className={styles.brandMark} src={logoUrl} alt="" width={45} height={45} />
         </NavLink>
         <ul className={styles.list}>
-          {[DASHBOARD_NAV, ...SECTION_NAV].map((item) => (
+          {items.map((item) => (
             <li key={item.path}>
               <SidebarLink item={item} />
             </li>
           ))}
         </ul>
-        <div className={styles.bottom}>
-          <SidebarLink item={SETTINGS_NAV} />
-        </div>
+        {hasRole(me, SETTINGS_NAV.roles) && (
+          <div className={styles.bottom}>
+            <SidebarLink item={SETTINGS_NAV} />
+          </div>
+        )}
       </nav>
     </aside>
   );

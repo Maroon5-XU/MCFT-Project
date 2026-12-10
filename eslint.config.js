@@ -34,6 +34,11 @@ export default defineConfig([
     languageOptions: { globals: globals.node },
   },
   {
+    // Command-line scripts report progress on the console.
+    files: ['apps/api/scripts/**/*.ts'],
+    rules: { 'no-console': 'off' },
+  },
+  {
     files: ['apps/web/**/*.{ts,tsx}'],
     extends: [
       reactHooks.configs.flat['recommended-latest'],

@@ -16,6 +16,21 @@ const envSchema = z.object({
     )
     .pipe(z.array(z.url()).min(1, 'CORS_ORIGINS needs at least one origin')),
   LOG_LEVEL: z.enum(LOG_LEVELS).default('info'),
+  /** Connection string for the mcft_api role (never the postgres superuser in production). */
+  DATABASE_URL: z
+    .string()
+    .regex(/^postgres(ql)?:\/\/.+/, 'DATABASE_URL must be a postgres:// connection string'),
+  DATABASE_POOL_MAX: z.coerce.number().int().min(1).max(50).default(10),
+  /** Supabase project URL, e.g. https://abcd.supabase.co. Tokens are verified against its JWKS. */
+  SUPABASE_URL: z
+    .url()
+    .transform((value) => value.replace(/\/+$/, ''))
+    .pipe(z.string()),
+  /** Only for projects still on the legacy shared HS256 secret. Leave unset for signing keys. */
+  SUPABASE_JWT_SECRET: z
+    .string()
+    .min(32, 'SUPABASE_JWT_SECRET must be at least 32 characters')
+    .optional(),
 });
 
 export type Config = z.infer<typeof envSchema>;

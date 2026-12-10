@@ -6,10 +6,14 @@
   "description": "REST API for the MCFT Employee Skills & Competency Management System.",
   "scripts": {
     "dev": "tsx watch src/server.ts",
+    "dev:auth": "tsx scripts/dev-auth-server.ts",
     "build": "tsup",
     "start": "node dist/server.js",
     "typecheck": "tsc -p tsconfig.json",
-    "test": "vitest run"
+    "test": "vitest run",
+    "db:reset": "tsx scripts/db-reset.ts",
+    "db:types": "kysely-codegen --dialect postgres --url \"$DATABASE_URL\" --out-file src/db/schema.ts --include-pattern \"public.*\" --date-parser string --numeric-parser number",
+    "demo-users": "tsx scripts/seed-demo-users.ts"
   },
   "dependencies": {
     "@mcft/shared": "workspace:*",
@@ -17,15 +21,21 @@
     "express": "^5.3.0",
     "express-rate-limit": "^8.7.6",
     "helmet": "^9.0.0",
+    "jose": "^6.3.1",
+    "kysely": "^0.29.9",
+    "pg": "^8.23.1",
     "pino": "^10.4.0",
     "pino-http": "^11.0.0",
     "zod": "^4.6.7"
   },
   "devDependencies": {
+    "@supabase/supabase-js": "^2.120.0",
     "@types/cors": "^2.8.19",
     "@types/express": "^5.0.6",
     "@types/node": "^22.0.0",
+    "@types/pg": "^8.23.1",
     "@types/supertest": "^7.2.1",
+    "kysely-codegen": "^0.20.0",
     "supertest": "^7.3.2",
     "tsup": "^9.0.0",
     "tsx": "^4.23.15",

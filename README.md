@@ -25,15 +25,42 @@ legacy/           Original static dashboard mockup, kept for reference until ful
 
 ## Getting started
 
-Prerequisites: Node 22 or newer and pnpm 10 (`corepack enable` installs the pinned version).
+Prerequisites: Node 22 or newer, pnpm 10 (`corepack enable` installs the pinned version) and
+PostgreSQL 15 or newer listening on port 54322. `supabase start` provides one; so does any local
+Postgres with `-p 54322`.
 
 ```bash
 pnpm install
 cp .env.example .env     # local settings; never commit .env
-pnpm dev                 # web on http://localhost:5173, API on http://localhost:4000
+pnpm db:reset            # builds the mcft_dev database: migrations, synthetic seed, demo accounts
+pnpm dev:auth            # terminal 1: local stand-in for Supabase Auth on :54321
+pnpm dev                 # terminal 2: web on http://localhost:5173, API on http://localhost:4000
 ```
 
 The web dev server proxies `/api` to the API, so the browser only talks to one origin.
+
+### Demo accounts
+
+All use the `DEMO_USER_PASSWORD` from `.env`. They are linked to invented employees in
+`supabase/seed.sql`.
+
+| Role     | Email                          | Sees                              |
+| -------- | ------------------------------ | --------------------------------- |
+| Admin    | admin@example.com              | Everything, including settings    |
+| HR       | maricel.gatchalian@example.com | All departments; manages training |
+| Manager  | paolo.dimaculangan@example.com | Technical department only         |
+| Manager  | liza.fernandez@example.com     | Operations department only        |
+| Employee | emmanuel.tolentino@example.com | Their own profile and submissions |
+
+### Hosted Supabase
+
+1. Apply `supabase/migrations` and `supabase/seed.sql` to the project (`supabase db push`, or the
+   SQL editor in order). Never run `supabase/tests/local-bootstrap.sql` there.
+2. In the SQL editor: `alter role mcft_api with login password '<generated secret>';` and use that
+   password in the API's `DATABASE_URL`.
+3. Set `SUPABASE_URL`, `SUPABASE_SECRET_KEY`, `DEMO_USER_PASSWORD` and `DATABASE_URL` in `.env`,
+   then run `pnpm demo-users` to create the demo accounts. Use a private password here: the
+   hosted app is on the internet, and the script refuses the local default.
 
 ## Scripts
 
@@ -42,6 +69,8 @@ Run from the repository root:
 | Command          | What it does                                   |
 | ---------------- | ---------------------------------------------- |
 | `pnpm dev`       | Start the web app and API with live reload     |
+| `pnpm dev:auth`  | Local stand-in for Supabase Auth (dev only)    |
+| `pnpm db:reset`  | Rebuild the local database with seed data      |
 | `pnpm check`     | Type-check, lint, format check and all tests   |
 | `pnpm typecheck` | TypeScript in every package                    |
 | `pnpm lint`      | ESLint, including accessibility and hook rules |
@@ -67,8 +96,14 @@ CI runs the same steps on every pull request.
   }
   ```
 
-- Codes and statuses: `MALFORMED_REQUEST` 400, `UNAUTHENTICATED` 401, `FORBIDDEN` 403, `NOT_FOUND` 404, `CONFLICT` 409, `PAYLOAD_TOO_LARGE` 413, `VALIDATION_FAILED` 422, `RATE_LIMITED` 429, `INTERNAL_ERROR` 500. They are defined once in `packages/shared/src/errors.ts`.
+- Codes and statuses: `MALFORMED_REQUEST` 400, `UNAUTHENTICATED` 401, `FORBIDDEN` 403, `NOT_FOUND` 404, `CONFLICT` 409, `PAYLOAD_TOO_LARGE` 413, `VALIDATION_FAILED` 422, `PRECONDITION_REQUIRED` 428, `RATE_LIMITED` 429, `INTERNAL_ERROR` 500. They are defined once in `packages/shared/src/errors.ts`.
 - Every response carries an `X-Request-Id` header that matches the `request_id` in error bodies and the server log.
+- Every route except `/health` needs `Authorization: Bearer <Supabase access token>`. Tokens are
+  verified against the project's published signing keys, and the user must have an active
+  `app_users` row. Tokens never travel in cookies, so cross-site request forgery does not apply.
+- Editable records carry a `version`. `GET` returns it as an `ETag`; `PATCH` must send it back in
+  `If-Match`. A missing header gets 428, an outdated one gets 409, so two people editing the same
+  record never silently overwrite each other.
 
 ## Data and secrets
 
@@ -78,8 +113,8 @@ CI runs the same steps on every pull request.
 
 ## Delivery phases
 
-1. Foundation: monorepo, CI, app shell, API skeleton _(this phase)_
-2. Data and access: database schema, Supabase Auth, roles, reference data
+1. Foundation: monorepo, CI, app shell, API skeleton
+2. Data and access: database schema, Supabase Auth, roles, reference data _(this phase)_
 3. Records and monitoring: employee profiles, HR entry, evidence uploads, certification monitoring, live dashboard
 4. Verification: employee submissions, review queue, versioning, audit log
 5. Search and reporting: qualified-employee finder, skills matrix, training compliance, deploy

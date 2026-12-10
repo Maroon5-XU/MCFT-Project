@@ -3,6 +3,7 @@ import type { Logger } from 'pino';
 import { ZodError } from 'zod';
 import type { ApiErrorBody, ErrorCode, ErrorDetail } from '@mcft/shared';
 import { ERROR_STATUS } from '@mcft/shared';
+import { mapDatabaseError } from '../db/errors';
 import { AppError } from '../errors';
 import { getRequestId } from './requestId';
 
@@ -51,8 +52,11 @@ export function errorHandler(logger: Logger): ErrorRequestHandler {
     let details: ErrorDetail[] | undefined;
 
     const parserCode = bodyParserCode(err);
+    const databaseError = mapDatabaseError(err);
     if (err instanceof AppError) {
       ({ code, message, details } = err);
+    } else if (databaseError) {
+      ({ code, message, details } = databaseError);
     } else if (err instanceof ZodError) {
       code = 'VALIDATION_FAILED';
       message = 'Required fields are missing or invalid.';

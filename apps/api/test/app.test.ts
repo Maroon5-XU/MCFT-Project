@@ -1,10 +1,10 @@
 import request from 'supertest';
-import { describe, expect, it } from 'vitest';
+import { afterAll, describe, expect, it } from 'vitest';
 import { apiErrorBodySchema, healthResponseSchema } from '@mcft/shared';
-import { createApp } from '../src/app';
-import { ALLOWED_ORIGIN, testConfig, testLogger } from './helpers';
+import { ALLOWED_ORIGIN, createTestContext } from './helpers';
 
-const app = createApp(testConfig(), testLogger);
+const { app, db } = createTestContext();
+afterAll(() => db.destroy());
 
 describe('GET /api/v1/health', () => {
   it('returns ok with a request id', async () => {
@@ -46,7 +46,7 @@ describe('CORS', () => {
 
 describe('error responses', () => {
   it('returns NOT_FOUND in the standard shape for unknown routes', async () => {
-    const res = await request(app).get('/api/v1/nope');
+    const res = await request(app).get('/nope');
 
     expect(res.status).toBe(404);
     const body = apiErrorBodySchema.parse(res.body);
@@ -72,5 +72,23 @@ describe('error responses', () => {
 
     expect(res.status).toBe(413);
     expect(apiErrorBodySchema.parse(res.body).error.code).toBe('PAYLOAD_TOO_LARGE');
+  });
+});
+
+describe('database connection loss', () => {
+  it('survives the server closing an idle connection', async () => {
+    const { db: local } = createTestContext();
+    const { sql } = await import('kysely');
+    const pid = (await sql<{ pid: number }>`select pg_backend_pid() as pid`.execute(local)).rows[0]
+      ?.pid;
+    expect(pid).toBeTypeOf('number');
+
+    // Kill the pooled connection from another session, as a database restart would.
+    await sql`select pg_terminate_backend(${pid})`.execute(db).catch(() => undefined);
+    await new Promise((resolve) => setTimeout(resolve, 100));
+
+    const again = await sql<{ ok: number }>`select 1 as ok`.execute(local);
+    expect(again.rows[0]?.ok).toBe(1);
+    await local.destroy();
   });
 });

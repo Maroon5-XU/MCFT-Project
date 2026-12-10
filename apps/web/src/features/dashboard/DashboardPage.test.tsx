@@ -3,8 +3,8 @@ import { describe, expect, it } from 'vitest';
 import { renderRoute } from '../../test/renderRoute';
 
 describe('dashboard without data', () => {
-  it('shows the six summary cards with an explicit no-data state, never fake numbers', () => {
-    renderRoute('/');
+  it('shows the six summary cards with an explicit no-data state, never fake numbers', async () => {
+    await renderRoute('/');
     const summary = screen.getByRole('list', { name: 'Workforce summary' });
     const cards = within(summary).getAllByRole('listitem');
 
@@ -15,8 +15,8 @@ describe('dashboard without data', () => {
     expect(summary).not.toHaveTextContent(/\d+%/);
   });
 
-  it('renders every panel as a labelled region', () => {
-    renderRoute('/');
+  it('renders every panel as a labelled region', async () => {
+    await renderRoute('/');
 
     for (const name of [
       'Certification Monitoring',
@@ -30,8 +30,8 @@ describe('dashboard without data', () => {
     }
   });
 
-  it('gives each "View all" link a distinct accessible name', () => {
-    renderRoute('/');
+  it('gives each "View all" link a distinct accessible name', async () => {
+    await renderRoute('/');
 
     expect(screen.getByRole('link', { name: /view all certifications/i })).toHaveAttribute(
       'href',
@@ -47,8 +47,8 @@ describe('dashboard without data', () => {
     );
   });
 
-  it('points to adding the first employee while the directory is empty', () => {
-    renderRoute('/');
+  it('points to adding the first employee while the directory is empty', async () => {
+    await renderRoute('/');
     const directory = screen.getByRole('region', { name: 'Employee Directory' });
 
     expect(within(directory).getByText('No employees yet')).toBeInTheDocument();
@@ -58,8 +58,8 @@ describe('dashboard without data', () => {
     );
   });
 
-  it('exposes profile completeness as a progress bar with no value yet', () => {
-    renderRoute('/');
+  it('exposes profile completeness as a progress bar with no value yet', async () => {
+    await renderRoute('/');
     const bar = screen.getByRole('progressbar', { name: 'Profile completeness' });
 
     expect(bar).toHaveAttribute('aria-valuetext', 'No data yet');
