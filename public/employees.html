@@ -1,0 +1,449 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Employees | MCFT</title>
+    <link rel="stylesheet" href="css/styles.css" />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+</head>
+
+<body>
+
+    <aside class="sidebar">
+        <nav class="navigation">
+            <img class="brand-mark" src="img/MCFT_Logo_Marque_FullColour_RGB.webp" alt="MCFT Logo" />
+
+            <ul>
+                <li>
+                    <a href="index.html" class="nav-link" title="Dashboard" data-tooltip="Dashboard">
+                        <i data-lucide="layout-dashboard"></i>
+                    </a>
+                </li>
+                <li>
+                    <a href="employees.html" class="nav-link active" title="Employees" data-tooltip="Employees">
+                        <i data-lucide="users"></i>
+                    </a>
+                </li>
+                <li>
+                    <a href="certifications.html" class="nav-link" title="Certifications" data-tooltip="Certifications">
+                        <i data-lucide="award"></i>
+                    </a>
+                </li>
+            </ul>
+
+            <div class="sidebar-bottom">
+                <a href="settings.html" class="nav-link" title="Settings" data-tooltip="Settings">
+                    <i data-lucide="settings"></i>
+                </a>
+            </div>
+        </nav>
+    </aside>
+
+    <main class="main-content">
+        <header class="topbar" id="topbar">
+            <div class="page-heading" id="page-heading">
+                <h1 id="page-title">Employee Directory & Profiles</h1>
+                <p id="page-subtitle">Manage workforce records, roles, and individual employee profiles.</p>
+            </div>
+
+            <div class="header-actions" id="header-actions">
+                <div class="search-bar" id="employee-search">
+                    <i data-lucide="search"></i>
+                    <input type="text" id="emp-page-search" placeholder="Search by name, number, or position..."
+                        aria-label="Search employees">
+                </div>
+
+                <div class="user-profile" id="user-profile">
+                    <img id="user-avatar" src="img/profile.jpg" alt="User Profile">
+                    <div class="user-info">
+                        <h4 id="user-name">Admin Name</h4>
+                        <span id="user-role">HR Manager</span>
+                    </div>
+                </div>
+
+                <button class="logout-btn" id="logout-button" title="Logout" aria-label="Logout">
+                    <i data-lucide="log-out"></i>
+                </button>
+            </div>
+        </header>
+
+        <section class="dashboard-content">
+            <!-- Mini Summary Bar -->
+            <section class="summary-grid emp-summary-grid">
+                <div class="summary-card">
+                    <div class="card-icon pink">
+                        <i data-lucide="users"></i>
+                    </div>
+                    <p>Total Workforce</p>
+                    <h2 id="emp-total-count">--</h2>
+                    <span>Registered personnel</span>
+                </div>
+
+                <div class="summary-card">
+                    <div class="card-icon blue">
+                        <i data-lucide="user-check"></i>
+                    </div>
+                    <p>Active Employees</p>
+                    <h2 id="emp-active-count">--</h2>
+                    <span>Available for deployment</span>
+                </div>
+
+                <div class="summary-card">
+                    <div class="card-icon yellow">
+                        <i data-lucide="user-minus"></i>
+                    </div>
+                    <p>Inactive Employees</p>
+                    <h2 id="emp-inactive-count">--</h2>
+                    <span>On leave / archived</span>
+                </div>
+            </section>
+
+            <!-- Directory + Profile Split View -->
+            <section class="emp-workspace">
+                <!-- Left: Employee List -->
+                <div class="panel">
+                    <div class="panel-header">
+                        <h3>All Employees</h3>
+                        <button type="button" class="primary-pill-btn" id="btn-new-employee">
+                            <i data-lucide="user-plus"></i> Add Employee
+                        </button>
+                    </div>
+
+                    <div class="filter-bar">
+                        <select id="filter-dept">
+                            <option value="">All Departments</option>
+                        </select>
+
+                        <select id="filter-status">
+                            <option value="">All Statuses</option>
+                            <option value="Active">Active</option>
+                            <option value="Inactive">Inactive</option>
+                        </select>
+                    </div>
+
+                    <div class="table-container">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Emp No.</th>
+                                    <th>Full Name</th>
+                                    <th>Department</th>
+                                    <th>Position</th>
+                                    <th>Status</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="emp-directory-rows">
+                                <tr>
+                                    <td colspan="6">Loading employees...</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Right: Selected Employee Profile -->
+                <div class="panel profile-detail-panel" id="profile-detail-panel">
+                    <div class="empty-profile-state" id="profile-empty-state">
+                        <i data-lucide="id-card"></i>
+                        <h4>Select an Employee</h4>
+                        <p>Click <strong>Profile</strong> on any employee row to view or manage their details and
+                            certifications.</p>
+                    </div>
+
+                    <div id="profile-loaded-state" style="display: none;">
+                        <div class="profile-banner">
+                            <div>
+                                <span class="emp-no-tag" id="prof-emp-no">EMP-000</span>
+                                <h2 id="prof-full-name">Employee Name</h2>
+                                <p id="prof-role-dept">Position · Department</p>
+                            </div>
+                            <div class="profile-banner-actions">
+                                <span class="status active-status" id="prof-status-badge">Active</span>
+                                <button type="button" class="icon-btn" id="btn-edit-employee"
+                                    title="Edit Employee Details">
+                                    <i data-lucide="pencil"></i>
+                                </button>
+                            </div>
+                        </div>
+
+
+                        <!-- Profile Certifications -->
+                        <div class="profile-section">
+                            <div class="profile-section-header">
+                                <h4><i data-lucide="award"></i> Certifications</h4>
+                                <button type="button" class="mini-add-btn" id="prof-add-cert">+ Add Cert</button>
+                            </div>
+                            <div id="prof-certs-list" class="record-list">
+                                <span class="muted-text">No certifications recorded yet.</span>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+            </section>
+        </section>
+    </main>
+
+    <!-- =====================================================
+         MODALS
+         Each modal is hidden (display: none) until its
+         open...Modal() function in js/employees.js shows it.
+    ====================================================== -->
+
+    <!-- Modal 1: Add Employee -->
+    <div class="mcft-modal-backdrop" id="add-employee-modal" style="display: none;">
+        <div class="mcft-modal">
+            <div class="mcft-modal-header">
+                <h3>Add Employee</h3>
+                <button type="button" class="icon-btn" onclick="closeAddEmployeeModal()" aria-label="Close">
+                    <i data-lucide="x"></i>
+                </button>
+            </div>
+
+            <form class="mcft-modal-form" id="add-employee-form">
+                <label>
+                    <span>Employee Number</span>
+                    <input type="text" id="add-emp-number" placeholder="Auto-generated when saved (e.g. 20260001)"
+                        readonly>
+                </label>
+
+                <label>
+                    <span>First Name *</span>
+                    <input type="text" id="add-emp-name" maxlength="150" placeholder="e.g. Juan Dela Cruz" required>
+                </label>
+
+                <label>
+                    <span>Last Name *</span>
+                    <input type="text" id="add-emp-last-name" maxlength="150" placeholder="e.g. Dela Cruz" required>
+                </label>
+
+                <label>
+                    <span>Company Email</span>
+                    <input type="email" id="add-emp-email" maxlength="150" placeholder="e.g. juan@company.com">
+                </label>
+
+                <label>
+                    <span>Department *</span>
+                    <select id="add-emp-department" required>
+                        <option value=""></option>
+                        <option>Technical Services and Operations</option>
+                        <option>Human Resources and Training</option>
+                        <option>Sales and Customer Relations</option>
+                        <option>Finance, Administration, and Procurement</option>
+                        <option>Information Technology and Systems Support</option>
+                    </select>
+                </label>
+
+                <label>
+                    <span>Position *</span>
+                    <select id="add-emp-position" required>
+                        <option value=""></option>
+                        <option>General Manager</option>
+                        <option>Technical Services and Operations Manager</option>
+                        <option>Technical Supervisor</option>
+                        <option>Service Technician or Engineer</option>
+                        <option>Service Coordinator</option>
+                        <option>Training Manager</option>
+                        <option>Training Officer</option>
+                        <option>Sales and Customer Relations Manager</option>
+                        <option>Sales or Customer Relations Officer</option>
+                        <option>Finance, Administration, and Procurement Manager</option>
+                        <option>Finance, Administrative, and Procurement Staff</option>
+                        <option>IT and Systems Support Manager</option>
+                        <option>System Administrator</option>
+                    </select>
+                </label>
+
+                <label>
+                    <span>Employment Status *</span>
+                    <select id="add-emp-status" required>
+                        <option value="Active">Active</option>
+                        <option value="Inactive">Inactive</option>
+                    </select>
+                </label>
+
+                <p class="modal-error" id="add-emp-error"></p>
+
+                <div class="mcft-modal-actions">
+                    <button type="button" class="table-btn" onclick="closeAddEmployeeModal()">Cancel</button>
+                    <button type="submit" class="primary-pill-btn" id="add-emp-save-btn">Save Employee</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal 2: Edit Employee -->
+    <div class="mcft-modal-backdrop" id="edit-employee-modal" style="display: none;">
+        <div class="mcft-modal">
+            <div class="mcft-modal-header">
+                <h3>Edit Employee</h3>
+                <button type="button" class="icon-btn" onclick="closeEditEmployeeModal()" aria-label="Close">
+                    <i data-lucide="x"></i>
+                </button>
+            </div>
+
+            <form class="mcft-modal-form" id="edit-employee-form">
+                <!-- Remembers which employee we are editing -->
+                <input type="hidden" id="edit-emp-id">
+
+                <label>
+                    <span>Employee Number *</span>
+                    <input type="text" id="edit-emp-number" maxlength="20" required>
+                </label>
+
+                <label>
+                    <span>First Name *</span>
+                    <input type="text" id="edit-emp-name" maxlength="150" required>
+
+                    <label>
+
+                        <label>
+                            <span>Last Name *</span>
+                            <input type="text" id="edit-emp-last-name" maxlength="150" required>
+                        </label>
+                        <label>
+                            <span>Company Email</span>
+                            <input type="email" id="edit-emp-email" maxlength="150">
+                        </label>
+
+                        <label>
+                            <span>Department *</span>
+                            <select id="edit-emp-department" required>
+                                <option>Technical Services and Operations</option>
+                                <option>Human Resources and Training</option>
+                                <option>Sales and Customer Relations</option>
+                                <option>Finance, Administration, and Procurement</option>
+                                <option>Information Technology and Systems Support</option>
+                            </select>
+                        </label>
+
+                        <label>
+                            <span>Position *</span>
+                            <select id="edit-emp-position" required>
+                                <option value=""></option>
+                                <option>General Manager</option>
+                                <option>Technical Services and Operations Manager</option>
+                                <option>Technical Supervisor</option>
+                                <option>Service Technician or Engineer</option>
+                                <option>Service Coordinator</option>
+                                <option>Training Manager</option>
+                                <option>Training Officer</option>
+                                <option>Sales and Customer Relations Manager</option>
+                                <option>Sales or Customer Relations Officer</option>
+                                <option>Finance, Administration, and Procurement Manager</option>
+                                <option>Finance, Administrative, and Procurement Staff</option>
+                                <option>IT and Systems Support Manager</option>
+                                <option>System Administrator</option>
+                            </select>
+                        </label>
+
+                        <label>
+                            <span>Employment Status *</span>
+                            <select id="edit-emp-status" required>
+                                <option value="Active">Active</option>
+                                <option value="Inactive">Inactive</option>
+                            </select>
+                        </label>
+
+                        <p class="modal-error" id="edit-emp-error"></p>
+
+                        <div class="mcft-modal-actions">
+                            <button type="button" class="table-btn" onclick="closeEditEmployeeModal()">Cancel</button>
+                            <button type="submit" class="primary-pill-btn" id="edit-emp-save-btn">Save Changes</button>
+                        </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal 3: Add Certification (for the employee shown in the profile panel) -->
+    <div class="mcft-modal-backdrop" id="add-cert-modal" style="display: none;">
+        <div class="mcft-modal">
+            <div class="mcft-modal-header">
+                <h3>Add Certification</h3>
+                <button type="button" class="icon-btn" onclick="closeAddCertModal()" aria-label="Close">
+                    <i data-lucide="x"></i>
+                </button>
+            </div>
+
+            <form class="mcft-modal-form" id="add-cert-form">
+                <!-- Remembers which employee this certification belongs to -->
+                <input type="hidden" id="add-cert-employee-id">
+
+                <label>
+                    <span>Employee</span>
+                    <input type="text" id="add-cert-employee-name" disabled>
+                </label>
+
+                <label>
+                    <span>Skill *</span>
+                    <select id="add-cert-skill" required></select>
+                </label>
+
+                <label>
+                    <span>Training Program *</span>
+                    <select id="add-cert-program" required></select>
+                </label>
+
+                <label>
+                    <span>Certificate Name *</span>
+                    <input type="text" id="add-cert-name" maxlength="150"
+                        placeholder="e.g. TESDA Gas Convection Oven Servicing NC II" required>
+                </label>
+
+                <label>
+                    <span>Issuing Organization</span>
+                    <input type="text" id="add-cert-issuer" maxlength="150" placeholder="e.g. TESDA, CompTIA, OSHA">
+                </label>
+
+                <div class="cert-date-row">
+                    <label>
+                        <span>Issue Date</span>
+                        <input type="date" id="add-cert-issued">
+                    </label>
+
+                    <label>
+                        <span>Expiration Date</span>
+                        <input type="date" id="add-cert-expires">
+                    </label>
+                </div>
+
+                <label>
+                    <span>Verification Status *</span>
+                    <select id="add-cert-status" required>
+                        <option value="Pending">Pending</option>
+                        <option value="Verified">Verified</option>
+                    </select>
+                </label>
+
+                <label>
+                    <span>Photo / Evidence (PDF, JPG, PNG - optional, max 900 KB; photos are compressed
+                        automatically)</span>
+                    <input type="file" id="add-cert-file" accept=".pdf,.png,.jpg,.jpeg,.webp">
+                </label>
+
+                <p class="modal-error" id="add-cert-error"></p>
+
+                <div class="mcft-modal-actions">
+                    <button type="button" class="table-btn" onclick="closeAddCertModal()">Cancel</button>
+                    <button type="submit" class="primary-pill-btn" id="add-cert-save-btn">Save Certification</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script src="https://unpkg.com/lucide@1.84.0/dist/umd/lucide.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-storage-compat.js"></script>
+    <script src="js/api.js"></script>
+    <script src="js/session.js"></script>
+    <script src="js/skills-catalog.js"></script>
+    <script src="js/employees.js"></script>
+    <script>lucide.createIcons();</script>
+</body>
+
+</html>
