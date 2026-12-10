@@ -1,0 +1,32 @@
+.skipLink {
+  position: absolute;
+  top: -100px;
+  left: 16px;
+  z-index: 200;
+  padding: 10px 16px;
+  color: #fff;
+  font-weight: 600;
+  text-decoration: none;
+  background: var(--pink-ink);
+  border-radius: 8px;
+}
+
+.skipLink:focus {
+  top: 16px;
+}
+
+.main {
+  margin-left: calc(var(--sidebar-inset) + var(--sidebar-width) + var(--content-gap));
+  padding: 26px 24px 30px 0;
+}
+
+.content:focus {
+  outline: none;
+}
+
+@media (max-width: 768px) {
+  .main {
+    margin-left: 81px;
+    padding: 10px;
+  }
+}

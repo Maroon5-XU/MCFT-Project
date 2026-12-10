@@ -1,0 +1,287 @@
+.content {
+  display: flex;
+  flex-direction: column;
+  gap: var(--content-gap);
+}
+
+/* Summary cards */
+
+.summaryGrid {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.card {
+  min-width: 0;
+  padding: 18px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-soft);
+}
+
+.cardIcon {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  margin-bottom: 12px;
+  border-radius: 50%;
+}
+
+.cardIcon svg {
+  width: 19px;
+  height: 19px;
+}
+
+.tonePink {
+  color: var(--pink-ink);
+  background: var(--pink-soft);
+}
+
+.toneBlue {
+  color: var(--blue-ink);
+  background: var(--sky-soft);
+}
+
+.toneAmber {
+  color: var(--amber-ink);
+  background: var(--amber-soft);
+}
+
+.toneRed {
+  color: var(--red-ink);
+  background: var(--red-soft);
+}
+
+.cardLabel {
+  margin-bottom: 8px;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.cardValue {
+  margin-bottom: 6px;
+  font-size: 29px;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.cardCaption {
+  color: var(--muted);
+  font-size: 11px;
+}
+
+/* Panel grids */
+
+.grid {
+  display: grid;
+  grid-template-columns: 1.2fr 1.2fr 1fr;
+  gap: 14px;
+}
+
+.lowerGrid {
+  grid-template-columns: 1.5fr 1.1fr 0.8fr;
+}
+
+.panelContent {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+}
+
+/* Legends and small stats */
+
+.legend {
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+  margin: 0;
+  padding: 0;
+  font-size: 12px;
+  white-space: nowrap;
+  list-style: none;
+}
+
+.legend li {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.legendValue {
+  margin-left: auto;
+  padding-left: 12px;
+  font-weight: 600;
+}
+
+.dot {
+  display: inline-block;
+  flex: none;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+}
+
+.dotGreen {
+  background: var(--green);
+}
+
+.dotAmber {
+  background: var(--amber);
+}
+
+.dotRed {
+  background: var(--red);
+}
+
+.insights {
+  display: flex;
+  gap: 10px;
+  margin-top: 15px;
+}
+
+.insight {
+  flex: 1;
+  min-width: 0;
+  padding: 14px;
+  background: var(--surface-sunken);
+  border-radius: 12px;
+}
+
+.insightLabel {
+  color: var(--muted);
+  font-size: 11px;
+}
+
+.insightValue {
+  margin-top: 6px;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.statList {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin: 18px 0 0;
+  font-size: 12px;
+}
+
+.statList div {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.statList dd {
+  margin: 0;
+  font-weight: 600;
+}
+
+/* Employee directory */
+
+.inlineLink {
+  color: var(--pink-ink);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+/* Data quality */
+
+.qualityValue {
+  margin-top: 15px;
+  color: var(--green-ink);
+  font-size: 35px;
+  font-weight: 700;
+}
+
+.qualityLabel {
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.progress {
+  height: 9px;
+  margin: 18px 0;
+  overflow: hidden;
+  background: #e8efeb;
+  border-radius: 20px;
+}
+
+.progressFill {
+  height: 100%;
+  background: var(--green);
+  border-radius: 20px;
+}
+
+/* Quick actions */
+
+.actionList {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.actionLink {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px;
+  color: var(--pink-ink);
+  font-size: 12px;
+  font-weight: 500;
+  text-decoration: none;
+  background: var(--bg);
+  border-radius: var(--radius-sm);
+  transition:
+    transform 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.actionLink:hover {
+  color: #fff;
+  background: var(--brand-gradient);
+  box-shadow: 0 5px 12px rgb(226 27 135 / 25%);
+  transform: translateY(-2px);
+}
+
+.actionLink svg {
+  flex: none;
+  width: 17px;
+  height: 17px;
+}
+
+@media (max-width: 1200px) {
+  .summaryGrid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .grid,
+  .lowerGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 768px) {
+  .summaryGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .grid,
+  .lowerGrid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .panelContent {
+    flex-direction: column;
+    align-items: stretch;
+  }
+}

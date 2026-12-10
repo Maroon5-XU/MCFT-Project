@@ -1,0 +1,125 @@
+.sidebar {
+  position: fixed;
+  top: var(--sidebar-inset);
+  left: var(--sidebar-inset);
+  z-index: 10;
+  width: var(--sidebar-width);
+  height: calc(100vh - 2 * var(--sidebar-inset));
+  padding: 20px 12px;
+  background: linear-gradient(180deg, var(--pink-soft) 0%, var(--blue-soft) 100%);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+}
+
+.nav {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  gap: 30px;
+  height: 100%;
+}
+
+.brand {
+  display: block;
+  border-radius: 12px;
+}
+
+.brandMark {
+  display: block;
+  width: 45px;
+  height: auto;
+}
+
+.list {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.bottom {
+  margin-top: auto;
+}
+
+.link {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  height: 48px;
+  margin: auto;
+  color: var(--ink);
+  text-decoration: none;
+  border-radius: 80px;
+  transition:
+    background 0.25s ease,
+    color 0.25s ease,
+    transform 0.25s ease;
+}
+
+.link svg {
+  width: 22px;
+  height: 22px;
+  stroke-width: 1.8;
+}
+
+.link:hover {
+  background: rgb(255 255 255 / 55%);
+  color: var(--pink-ink);
+  transform: translateY(-2px);
+}
+
+.active,
+.active:hover {
+  background: var(--brand-gradient);
+  color: #fff;
+  box-shadow: 0 5px 12px rgb(226 27 135 / 25%);
+}
+
+/* Tooltip label, shown on hover and keyboard focus. The link's accessible name comes from aria-label. */
+.tooltip {
+  position: absolute;
+  top: 50%;
+  left: 62px;
+  z-index: 100;
+  padding: 8px 12px;
+  color: #fff;
+  font-size: 12px;
+  font-weight: 500;
+  white-space: nowrap;
+  background: var(--pink-ink);
+  border-radius: 6px;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transform: translateY(-50%) translateX(-5px);
+  transition: 0.2s ease;
+}
+
+.link:hover .tooltip,
+.link:focus-visible .tooltip {
+  opacity: 1;
+  visibility: visible;
+  transform: translateY(-50%) translateX(0);
+}
+
+@media (max-width: 768px) {
+  .sidebar {
+    top: 8px;
+    left: 8px;
+    width: 65px;
+    height: calc(100vh - 16px);
+    padding: 16px 8px;
+  }
+
+  .link {
+    width: 44px;
+    height: 44px;
+  }
+}

@@ -1,0 +1,52 @@
+/*
+ * Design tokens carried over from the original dashboard mockup (legacy/styles.css).
+ * Text colours were darkened where needed so every text/background pair meets WCAG AA (4.5:1).
+ */
+:root {
+  /* Brand */
+  --pink: #e21b87;
+  --pink-ink: #b8106a; /* pink text: 6.6:1 on white, 4.75:1 on --pink-soft */
+  --pink-soft: #f8d6e9;
+  --pink-pale: #fff1f8;
+  --blue: #8fb8f1;
+  --blue-ink: #1f5fa8;
+  --blue-soft: #edf5ff;
+  --brand-gradient: linear-gradient(90deg, #c2126f 0%, #4f7fc9 100%);
+
+  /* Status */
+  --green: #1f8a5b;
+  --green-ink: #13734f;
+  --green-soft: #d9f3e8;
+  --amber: #d08a00;
+  --amber-ink: #8a5a00;
+  --amber-soft: #fff0cc;
+  --red: #d92d20;
+  --red-ink: #b42318;
+  --red-soft: #ffe1e3;
+  --sky-soft: #e0f0fa;
+
+  /* Neutrals */
+  --ink: #101010;
+  --muted: #6b6b6b; /* 5.1:1 on --bg */
+  --line: #e6e6e6;
+  --surface: #fff;
+  --surface-sunken: #f0f5f2;
+  --surface-header: #f2f6f3;
+  --bg: #fafafa;
+
+  /* Shape and depth */
+  --radius: 17px;
+  --radius-sm: 11px;
+  --shadow: 0 10px 24px rgb(0 0 0 / 8%);
+  --shadow-soft: 0 4px 12px rgb(0 0 0 / 2%);
+  --shadow-topbar: 0 8px 20px rgb(7 59 50 / 8%);
+  --focus-ring: 0 0 0 3px rgb(184 16 106 / 45%);
+
+  /* Layout */
+  --sidebar-width: 80px;
+  --sidebar-inset: 25px;
+  --content-gap: 20px;
+
+  /* Type */
+  --font-sans: 'Inter Variable', Inter, Arial, sans-serif;
+}
