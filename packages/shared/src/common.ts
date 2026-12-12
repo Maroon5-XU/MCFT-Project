@@ -44,3 +44,14 @@ export interface RecordMeta {
   updated_at: string;
   version: number;
 }
+
+/**
+ * Query string values arrive as strings, or arrays when a key repeats. Repeated keys resolve to
+ * their last value, so `?page=1&page=2` cannot smuggle an array past the schema.
+ */
+export function queryParam<T extends z.ZodType>(schema: T) {
+  return z.preprocess(
+    (value: unknown): unknown => (Array.isArray(value) ? (value.at(-1) as unknown) : value),
+    schema,
+  );
+}

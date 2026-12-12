@@ -251,6 +251,11 @@ export interface TrainingTypes {
   version: Generated<number>;
 }
 
+export interface VAppUserNames {
+  id: string | null;
+  name: string | null;
+}
+
 export interface VCertificationStatus {
   certification_type_id: string | null;
   certification_type_name: string | null;
@@ -309,6 +314,7 @@ export interface DB {
   training_programs: TrainingPrograms;
   training_requirements: TrainingRequirements;
   training_types: TrainingTypes;
+  v_app_user_names: VAppUserNames;
   v_certification_status: VCertificationStatus;
   v_profile_completeness: VProfileCompleteness;
   v_training_compliance: VTrainingCompliance;

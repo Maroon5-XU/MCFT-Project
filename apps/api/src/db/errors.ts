@@ -55,6 +55,34 @@ const CHECK_MESSAGES: Record<string, { field: string; issue: string }> = {
   },
 };
 
+/** Duplicates a user can cause, with the message that tells them what to do instead. */
+const UNIQUE_MESSAGES: Record<string, { message: string; field?: string }> = {
+  employees_employee_no_key: {
+    message: 'Another employee already has this employee number.',
+    field: 'employee_no',
+  },
+  employees_email_key: { message: 'Another employee already uses this email.', field: 'email' },
+  employee_skills_one_open_key: {
+    message: 'This skill already has a submission waiting for review. Edit that one instead.',
+  },
+  employee_skills_one_verified_key: {
+    message: 'This employee already has this skill on record. Edit the existing record instead.',
+    field: 'skill_id',
+  },
+  employee_certifications_one_open_key: {
+    message:
+      'This certification already has a submission waiting for review. Edit that one instead.',
+  },
+  employee_certifications_one_verified_key: {
+    message:
+      'This employee already holds this certification. Edit the existing record to renew it.',
+    field: 'certification_type_id',
+  },
+  employee_trainings_one_open_key: {
+    message: 'This training already has a submission waiting for review. Edit that one instead.',
+  },
+};
+
 /**
  * Names the column behind a foreign key error. Postgres hides key values from the detail on
  * tables with row level security, so the default constraint name `<table>_<column>_fkey` is
@@ -77,8 +105,15 @@ export function mapDatabaseError(err: unknown): AppError | undefined {
   if (!(err instanceof pg.DatabaseError)) return undefined;
 
   switch (err.code) {
-    case PG.UNIQUE_VIOLATION:
-      return new AppError('CONFLICT', 'A record with these details already exists.');
+    case PG.UNIQUE_VIOLATION: {
+      const known = err.constraint ? UNIQUE_MESSAGES[err.constraint] : undefined;
+      if (!known) return new AppError('CONFLICT', 'A record with these details already exists.');
+      return new AppError(
+        'CONFLICT',
+        known.message,
+        known.field ? [{ field: known.field, issue: known.message }] : undefined,
+      );
+    }
     case PG.FOREIGN_KEY_VIOLATION: {
       if (err.message.startsWith('update or delete on table')) {
         return new AppError(

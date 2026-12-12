@@ -5,6 +5,7 @@ import { createTokenVerifier } from '../src/auth/tokens';
 import { loadConfig, type Config } from '../src/config';
 import { createDb, type Database } from '../src/db';
 import { createLogger } from '../src/logger';
+import type { EvidenceStorage } from '../src/storage';
 import { DEMO_USERS, type DemoUser } from '../scripts/demo-users';
 import { testDatabaseUrl } from './db';
 
@@ -72,9 +73,9 @@ export interface TestContext {
   db: Database;
 }
 
-export function createTestContext(): TestContext {
+export function createTestContext(storage: EvidenceStorage | null = null): TestContext {
   const config = testConfig();
   const db = createDb(config.DATABASE_URL, 4, testLogger);
-  const app = createApp({ config, logger: testLogger, db, verifyToken: testVerifyToken });
+  const app = createApp({ config, logger: testLogger, db, verifyToken: testVerifyToken, storage });
   return { app, db };
 }

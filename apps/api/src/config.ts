@@ -31,6 +31,15 @@ const envSchema = z.object({
     .string()
     .min(32, 'SUPABASE_JWT_SECRET must be at least 32 characters')
     .optional(),
+  /**
+   * Secret (service role) key, used only to sign evidence upload and download URLs. Without it
+   * the API runs, but evidence uploads answer 503.
+   */
+  SUPABASE_SECRET_KEY: z.string().min(20).optional(),
+  EVIDENCE_BUCKET: z
+    .string()
+    .regex(/^[a-z0-9][a-z0-9_-]{2,62}$/)
+    .default('evidence'),
 });
 
 export type Config = z.infer<typeof envSchema>;

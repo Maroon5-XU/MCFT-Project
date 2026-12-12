@@ -11,6 +11,7 @@ import { getAuth } from '../auth/context';
 import { withActor } from '../db';
 import type { DB } from '../db/schema';
 import { AppError } from '../errors';
+import { etag, parseIdParam, parseIfMatch } from '../http';
 
 type ReferenceTable =
   | 'departments'
@@ -51,35 +52,12 @@ interface ReferenceRow {
 type ReferenceDb = Kysely<Record<ReferenceTable, ReferenceRow>>;
 
 const MAX_ROWS = 1000;
-const idSchema = z.uuid();
 const listQuerySchema = z.object({
   include_inactive: z.stringbool().optional(),
 });
-const IF_MATCH_PATTERN = /^(?:W\/)?"?(\d{1,9})"?$/;
-
-function etag(version: number): string {
-  return `"${version}"`;
-}
 
 function parseId(req: Request): string {
-  const parsed = idSchema.safeParse(req.params.id);
-  if (!parsed.success) throw new AppError('NOT_FOUND', 'The requested resource was not found.');
-  return parsed.data;
-}
-
-function parseIfMatch(req: Request): number {
-  const header = req.get('if-match');
-  if (!header) {
-    throw new AppError(
-      'PRECONDITION_REQUIRED',
-      'Send the If-Match header with the version you are editing.',
-    );
-  }
-  const match = IF_MATCH_PATTERN.exec(header.trim());
-  if (!match?.[1]) {
-    throw new AppError('MALFORMED_REQUEST', 'If-Match must be a record version such as "3".');
-  }
-  return Number(match[1]);
+  return parseIdParam(req);
 }
 
 function sendItem(res: Response, row: ReferenceRow, status = 200): void {

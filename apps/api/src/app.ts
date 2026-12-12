@@ -11,9 +11,13 @@ import type { Database } from './db';
 import { AppError } from './errors';
 import { errorHandler, notFound } from './middleware/errorHandler';
 import { REQUEST_ID_HEADER, getRequestId, requestId } from './middleware/requestId';
+import { employeesRouter } from './routes/employees';
 import { healthRouter } from './routes/health';
 import { meRouter } from './routes/me';
+import { recordsRouter } from './routes/records';
 import { referenceRouter } from './routes/reference';
+import { reportsRouter } from './routes/reports';
+import type { EvidenceStorage } from './storage';
 
 export const API_PREFIX = '/api/v1';
 const JSON_BODY_LIMIT = '100kb';
@@ -24,9 +28,11 @@ export interface AppDeps {
   db: Database;
   /** Injected so tests and local development can use their own signing keys. */
   verifyToken: TokenVerifier;
+  /** Evidence file storage, or null when the server has no storage key (uploads answer 503). */
+  storage: EvidenceStorage | null;
 }
 
-export function createApp({ config, logger, db, verifyToken }: AppDeps): Express {
+export function createApp({ config, logger, db, verifyToken, storage }: AppDeps): Express {
   const app = express();
 
   app.disable('x-powered-by');
@@ -77,6 +83,9 @@ export function createApp({ config, logger, db, verifyToken }: AppDeps): Express
   });
   protectedApi.use(meRouter({ db }));
   protectedApi.use(referenceRouter({ db }));
+  protectedApi.use(employeesRouter({ db }));
+  protectedApi.use(recordsRouter({ db, storage, logger }));
+  protectedApi.use(reportsRouter({ db }));
   app.use(API_PREFIX, protectedApi);
 
   app.use(notFound);

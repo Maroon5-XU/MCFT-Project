@@ -1,6 +1,6 @@
 /**
- * LOCAL DEVELOPMENT ONLY. A tiny stand-in for Supabase Auth so the app can run without Docker
- * or a hosted project. It signs in the demo accounts from demo-users.ts with DEMO_USER_PASSWORD
+ * LOCAL DEVELOPMENT ONLY. A tiny stand-in for Supabase Auth (and Storage, see dev-storage.ts)
+ * so the app can run without Docker or a hosted project. It signs in the demo accounts from demo-users.ts with DEMO_USER_PASSWORD
  * and issues ES256 tokens shaped like Supabase's, published on the same JWKS path, so the API
  * verifies them with exactly the code it uses in production.
  *
@@ -11,6 +11,7 @@ import express, { type Response } from 'express';
 import { SignJWT, exportJWK, generateKeyPair, jwtVerify } from 'jose';
 import { loadLocalEnvFile } from '../src/env';
 import { DEMO_USERS, type DemoUser } from './demo-users';
+import { devStorageRouter } from './dev-storage';
 
 loadLocalEnvFile();
 
@@ -22,6 +23,7 @@ const PORT = Number(process.env.DEV_AUTH_PORT ?? 54321);
 const BASE_URL = `http://localhost:${PORT}`;
 const ISSUER = `${BASE_URL}/auth/v1`;
 const PASSWORD = process.env.DEMO_USER_PASSWORD ?? 'demo-password';
+const SECRET_KEY = process.env.SUPABASE_SECRET_KEY ?? 'local-dev-secret-key-not-for-production';
 const TOKEN_TTL_SECONDS = 3600;
 const ALLOWED_ORIGINS = (process.env.CORS_ORIGINS ?? 'http://localhost:5173')
   .split(',')
@@ -88,13 +90,12 @@ function authError(res: Response, status: number, errorCode: string, message: st
 
 const app = express();
 app.disable('x-powered-by');
-app.use(express.json({ limit: '10kb' }));
 app.use((req, res, next) => {
   const origin = req.get('origin');
   if (origin && ALLOWED_ORIGINS.includes(origin)) {
     res.set({
       'Access-Control-Allow-Origin': origin,
-      'Access-Control-Allow-Methods': 'GET,POST,PUT,OPTIONS',
+      'Access-Control-Allow-Methods': 'GET,POST,PUT,DELETE,OPTIONS',
       'Access-Control-Allow-Headers': req.get('access-control-request-headers') ?? '*',
       'Access-Control-Max-Age': '600',
       Vary: 'Origin',
@@ -106,6 +107,10 @@ app.use((req, res, next) => {
   }
   next();
 });
+
+// Storage routes parse their own bodies (raw file uploads up to 5 MB).
+app.use(devStorageRouter({ secretKey: SECRET_KEY }));
+app.use(express.json({ limit: '10kb' }));
 
 app.get('/auth/v1/.well-known/jwks.json', (_req, res) => {
   res.json({ keys: [publicJwk] });
@@ -160,7 +165,7 @@ app.post('/auth/v1/logout', (_req, res) => {
 });
 
 app.listen(PORT, () => {
-  console.log(`Dev auth server on ${BASE_URL} (local development only).`);
+  console.log(`Dev auth and storage server on ${BASE_URL} (local development only).`);
   console.log(`Demo accounts (password from DEMO_USER_PASSWORD, default "demo-password"):`);
   for (const user of DEMO_USERS) console.log(`  ${user.role.padEnd(8)} ${user.email}`);
 });
