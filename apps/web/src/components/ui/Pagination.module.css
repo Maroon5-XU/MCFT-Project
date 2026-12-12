@@ -1,0 +1,35 @@
+.pagination {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 16px;
+}
+
+.summary {
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.buttons {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+/* On phones the controls take a full row: Previous left, Next right, position between. */
+@media (max-width: 480px) {
+  .buttons {
+    justify-content: space-between;
+    width: 100%;
+  }
+}
+
+.position {
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+}

@@ -1,12 +1,17 @@
+import type { ReactElement } from 'react';
 import type { RouteObject } from 'react-router';
 import { RequireAuth } from './auth/RequireAuth';
 import { RequireRole } from './auth/RequireRole';
 import { AppShell } from './components/layout/AppShell';
+import { CertificationsPage } from './features/certifications/CertificationsPage';
 import { DashboardPage } from './features/dashboard/DashboardPage';
+import { EmployeeProfilePage } from './features/employees/EmployeeProfilePage';
+import { EmployeesPage } from './features/employees/EmployeesPage';
+import { MyProfilePage } from './features/employees/MyProfilePage';
 import { ReferenceResourcePage } from './features/settings/ReferenceResourcePage';
 import { SettingsIndexPage } from './features/settings/SettingsIndexPage';
 import type { PageHandle } from './lib/pageHandle';
-import { DASHBOARD_NAV, PROFILE_NAV, SECTION_NAV, SETTINGS_NAV } from './navigation';
+import { DASHBOARD_NAV, PROFILE_NAV, SECTION_NAV, SETTINGS_NAV, type NavItem } from './navigation';
 import { ComingSoonPage } from './pages/ComingSoonPage';
 import { LoginPage } from './pages/LoginPage';
 import { NotFoundPage } from './pages/NotFoundPage';
@@ -16,6 +21,27 @@ const dashboardHandle: PageHandle = {
   title: 'Employee Skills & Competency Management',
   subtitle: DASHBOARD_NAV.subtitle,
 };
+
+/** Pages that exist so far; the rest of the sidebar shows a placeholder until built. */
+const PAGES: Partial<Record<string, ReactElement>> = {
+  '/profile': <MyProfilePage />,
+  '/employees': <EmployeesPage />,
+  '/certifications': <CertificationsPage />,
+};
+
+function navRoute(item: NavItem): RouteObject {
+  return {
+    path: item.path.slice(1),
+    element: (
+      <RequireRole roles={item.roles}>
+        {PAGES[item.path] ?? <ComingSoonPage label={item.label} />}
+      </RequireRole>
+    ),
+    handle: { title: item.label, subtitle: item.subtitle } satisfies PageHandle,
+  };
+}
+
+const employeesNav = SECTION_NAV.find((item) => item.path === '/employees');
 
 const settingsHandle: PageHandle = { title: SETTINGS_NAV.label, subtitle: SETTINGS_NAV.subtitle };
 const notFoundHandle: PageHandle = { title: 'Page not found', subtitle: '' };
@@ -36,15 +62,19 @@ export const routes: RouteObject[] = [
         errorElement: <RouteErrorPage />,
         children: [
           { index: true, element: <DashboardPage />, handle: dashboardHandle },
-          ...[PROFILE_NAV, ...SECTION_NAV].map((item): RouteObject => ({
-            path: item.path.slice(1),
+          ...[PROFILE_NAV, ...SECTION_NAV].map(navRoute),
+          {
+            path: 'employees/:id',
             element: (
-              <RequireRole roles={item.roles}>
-                <ComingSoonPage label={item.label} />
+              <RequireRole roles={employeesNav?.roles ?? []}>
+                <EmployeeProfilePage />
               </RequireRole>
             ),
-            handle: { title: item.label, subtitle: item.subtitle } satisfies PageHandle,
-          })),
+            handle: {
+              title: 'Employee profile',
+              subtitle: 'Skills, certifications and training on record.',
+            } satisfies PageHandle,
+          },
           {
             path: 'settings',
             handle: settingsHandle,

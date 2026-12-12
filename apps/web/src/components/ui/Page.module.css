@@ -1,0 +1,255 @@
+/* Page-level cards and headers for list and detail screens. */
+
+.card {
+  min-width: 0;
+  padding: 24px 26px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-soft);
+}
+
+.stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--content-gap);
+}
+
+.header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 18px;
+}
+
+.heading {
+  font-size: 20px;
+  font-weight: 700;
+}
+
+.subheading {
+  font-size: 17px;
+  font-weight: 700;
+}
+
+.count {
+  color: var(--muted);
+  font-weight: 500;
+}
+
+.description {
+  max-width: 70ch;
+  margin-top: 6px;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.back {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 14px;
+  color: var(--pink-ink);
+  font-size: 13px;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.back:hover {
+  text-decoration: underline;
+}
+
+.back svg {
+  width: 16px;
+  height: 16px;
+}
+
+/* Filter bars */
+
+.filters {
+  display: grid;
+  grid-template-columns: minmax(min(200px, 100%), 2fr) repeat(
+      auto-fit,
+      minmax(min(150px, 100%), 1fr)
+    );
+  gap: 12px;
+  margin-bottom: 18px;
+}
+
+.filter {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  min-width: 0;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.filter input,
+.filter select {
+  width: 100%;
+  min-width: 0;
+  padding: 9px 11px;
+  font-size: 13px;
+  font-weight: 400;
+  background: var(--surface);
+  border: 1px solid #8a8a8a;
+  border-radius: var(--radius-sm);
+}
+
+.searchBox {
+  position: relative;
+}
+
+.searchBox svg {
+  position: absolute;
+  top: 50%;
+  left: 11px;
+  width: 15px;
+  height: 15px;
+  color: var(--muted);
+  transform: translateY(-50%);
+  pointer-events: none;
+}
+
+.searchBox input {
+  padding-left: 32px;
+}
+
+/* Tabs that filter a list */
+
+.tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 16px;
+  padding: 0;
+  list-style: none;
+}
+
+.tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 14px;
+  font-size: 13px;
+  font-weight: 600;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  cursor: pointer;
+}
+
+.tab:hover {
+  border-color: var(--pink-ink);
+}
+
+.tab[aria-pressed='true'] {
+  color: #fff;
+  background: var(--pink-ink);
+  border-color: var(--pink-ink);
+}
+
+.tabCount {
+  min-width: 22px;
+  padding: 1px 7px;
+  font-size: 11px;
+  text-align: center;
+  background: rgb(0 0 0 / 6%);
+  border-radius: 999px;
+}
+
+.tab[aria-pressed='true'] .tabCount {
+  background: rgb(255 255 255 / 22%);
+}
+
+/* Inline meter for 0 to 1 scores */
+
+.meter {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.meterTrack {
+  width: 64px;
+  height: 6px;
+  overflow: hidden;
+  background: var(--line);
+  border-radius: 999px;
+}
+
+.meterFill {
+  height: 100%;
+  background: var(--green);
+  border-radius: inherit;
+}
+
+.meterFill[data-level='low'] {
+  background: var(--red);
+}
+
+.meterFill[data-level='mid'] {
+  background: var(--amber);
+}
+
+.muted {
+  color: var(--muted);
+}
+
+.cellSub {
+  display: block;
+  margin-top: 2px;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 400;
+}
+
+.nameLink {
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.nameLink:hover {
+  color: var(--pink-ink);
+  text-decoration: underline;
+}
+
+@media (max-width: 768px) {
+  .card {
+    padding: 18px 16px;
+  }
+
+  .filters {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .filters > :first-child {
+    grid-column: 1 / -1;
+  }
+}
+
+.iconLabel {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+}
+
+.iconLabel svg {
+  width: 14px;
+  height: 14px;
+}

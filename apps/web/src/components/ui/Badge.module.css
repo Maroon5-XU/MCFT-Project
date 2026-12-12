@@ -1,0 +1,41 @@
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 10px;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.4;
+  white-space: nowrap;
+  border-radius: 999px;
+}
+
+.green {
+  color: var(--green-ink);
+  background: var(--green-soft);
+}
+
+.amber {
+  color: var(--amber-ink);
+  background: var(--amber-soft);
+}
+
+.red {
+  color: var(--red-ink);
+  background: var(--red-soft);
+}
+
+.blue {
+  color: var(--blue-ink);
+  background: var(--blue-soft);
+}
+
+.grey {
+  color: #4a4a4a;
+  background: #ececec;
+}
+
+.pink {
+  color: var(--pink-ink);
+  background: var(--pink-pale);
+}

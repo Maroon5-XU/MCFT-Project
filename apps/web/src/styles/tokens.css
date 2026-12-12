@@ -25,6 +25,10 @@
   --red-soft: #ffe1e3;
   --sky-soft: #e0f0fa;
 
+  /* Chart fills (checked for colour-blind separation as one set: green, amber, red, chart-blue) */
+  --chart-blue: #4a7fc8;
+  --chart-label-dark: #0b0b0b; /* label colour on amber fills */
+
   /* Neutrals */
   --ink: #101010;
   --muted: #6b6b6b; /* 5.1:1 on --bg */

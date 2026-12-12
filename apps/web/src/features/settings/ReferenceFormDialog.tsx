@@ -17,7 +17,7 @@ import {
 } from './formValues';
 import type { ResourceUi } from './resourceUi';
 import { useFetchRecord, useSaveReference, type Lookups } from './useReferenceData';
-import styles from './Settings.module.css';
+import styles from '../../components/ui/Form.module.css';
 
 interface ReferenceFormDialogProps {
   resource: ReferenceResourceDefinition;

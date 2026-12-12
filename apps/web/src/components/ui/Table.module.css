@@ -1,0 +1,167 @@
+/* Tables shared by list screens. */
+.tableWrap {
+  /* Containing block for the visually hidden labels inside the table. Without it they are
+     positioned against the page, escape this scroller and widen the whole document. */
+  position: relative;
+  overflow-x: auto;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+}
+
+.table {
+  width: 100%;
+  font-size: 13px;
+  border-collapse: collapse;
+}
+
+/* Tables with many columns scroll sideways on narrow screens instead of crushing columns. */
+.wide {
+  min-width: 760px;
+}
+
+.table th,
+.table td {
+  padding: 12px 14px;
+  text-align: left;
+  vertical-align: middle;
+  border-bottom: 1px solid var(--line);
+}
+
+.table thead th {
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+  background: var(--surface-header);
+}
+
+.table tbody th {
+  font-weight: 600;
+}
+
+.table tbody tr:last-child > * {
+  border-bottom: none;
+}
+
+.table tbody tr:hover {
+  background: var(--pink-pale);
+}
+
+.inactiveRow > th,
+.inactiveRow > td:not(:last-child) {
+  color: var(--muted);
+}
+
+.clamp {
+  max-width: 320px;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.badge {
+  display: inline-block;
+  padding: 3px 10px;
+  font-size: 12px;
+  font-weight: 600;
+  border-radius: 999px;
+}
+
+.badgeActive {
+  color: var(--green-ink);
+  background: var(--green-soft);
+}
+
+.badgeInactive {
+  color: #4a4a4a;
+  background: #ececec;
+}
+
+.rowActions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 4px;
+}
+
+.rowAction {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 6px 10px;
+  color: var(--ink);
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+  background: transparent;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.rowAction:hover {
+  color: var(--pink-ink);
+  background: var(--pink-pale);
+}
+
+.rowActionDanger:hover {
+  color: var(--red-ink);
+  background: var(--red-soft);
+}
+
+.rowAction svg {
+  width: 14px;
+  height: 14px;
+}
+
+/* Loading */
+.skeleton {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.skeletonRow {
+  height: 44px;
+  background: linear-gradient(90deg, var(--bg) 0%, var(--line) 50%, var(--bg) 100%);
+  background-size: 200% 100%;
+  border-radius: 8px;
+  animation: shimmer 1.4s ease-in-out infinite;
+}
+
+@keyframes shimmer {
+  from {
+    background-position: 100% 0;
+  }
+
+  to {
+    background-position: -100% 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .skeletonRow {
+    animation: none;
+  }
+}
+
+.sortButton {
+  display: inline-flex;
+  align-items: center;
+  padding: 0;
+  color: inherit;
+  font: inherit;
+  white-space: nowrap;
+  background: none;
+  border: none;
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+.sortButton:hover {
+  color: var(--pink-ink);
+}
+
+.tableWrap[aria-busy='true'] {
+  opacity: 0.6;
+  transition: opacity 0.15s ease;
+}

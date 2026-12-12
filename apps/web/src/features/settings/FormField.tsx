@@ -1,7 +1,7 @@
 import { useId } from 'react';
 import type { FieldDef } from './resourceUi';
 import type { Lookups } from './useReferenceData';
-import styles from './Settings.module.css';
+import styles from '../../components/ui/Form.module.css';
 
 interface FormFieldProps {
   field: FieldDef;

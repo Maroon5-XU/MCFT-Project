@@ -76,6 +76,83 @@
   font-size: 11px;
 }
 
+.cardLink {
+  display: block;
+  margin: -18px;
+  padding: 18px;
+  color: inherit;
+  text-decoration: none;
+  border-radius: var(--radius);
+  transition: background-color 0.15s ease;
+}
+
+.cardLink:hover {
+  background: var(--pink-pale);
+}
+
+.cardLink:hover .cardLabel {
+  color: var(--pink-ink);
+}
+
+/* Loading placeholders */
+
+.shimmer {
+  display: block;
+  background: linear-gradient(
+    90deg,
+    var(--surface-sunken) 0%,
+    #e3ebe6 50%,
+    var(--surface-sunken) 100%
+  );
+  background-size: 200% 100%;
+  border-radius: 8px;
+  animation: shimmer 1.4s ease-in-out infinite;
+}
+
+.shimmerIcon {
+  width: 36px;
+  height: 36px;
+  margin-bottom: 12px;
+  border-radius: 50%;
+}
+
+.shimmerLine {
+  width: 60%;
+  height: 10px;
+  margin: 6px 0;
+}
+
+.shimmerValue {
+  width: 40%;
+  height: 28px;
+  margin: 10px 0;
+}
+
+.shimmerBlock {
+  height: 140px;
+  margin-top: 16px;
+}
+
+.panelSkeleton {
+  min-height: 220px;
+}
+
+@keyframes shimmer {
+  from {
+    background-position: 100% 0;
+  }
+
+  to {
+    background-position: -100% 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .shimmer {
+    animation: none;
+  }
+}
+
 /* Panel grids */
 
 .grid {
@@ -88,10 +165,158 @@
   grid-template-columns: 1.5fr 1.1fr 0.8fr;
 }
 
-.panelContent {
+.gridSelf {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.lowerGridSelf {
+  grid-template-columns: 2fr 1fr;
+}
+
+.panelNote {
+  margin-bottom: 14px;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+/* Certification split */
+
+.split {
   display: flex;
-  align-items: center;
-  gap: 20px;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.splitTotal {
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.splitValue {
+  margin-right: 4px;
+  color: var(--ink);
+  font-size: 24px;
+  font-weight: 700;
+}
+
+/* Skill gaps */
+
+.gaps {
+  margin-top: 18px;
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+}
+
+.gapsTitle {
+  margin-bottom: 8px;
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.gapList {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  font-size: 12px;
+  list-style: none;
+}
+
+.gapList li {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.gapCount {
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+/* Training meter */
+
+.meterValue {
+  margin-top: 4px;
+  font-size: 28px;
+  font-weight: 700;
+}
+
+.meterCaption {
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 400;
+}
+
+/* Renewals */
+
+.renewals {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.renewal {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.renewal:last-child {
+  border-bottom: 0;
+}
+
+.renewalText,
+.renewalWhen {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.renewalWhen {
+  align-items: flex-end;
+  text-align: right;
+}
+
+.renewalName {
+  color: var(--ink);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+a.renewalName {
+  color: var(--pink-ink);
+}
+
+.renewalSub {
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.renewalBadge {
+  padding: 2px 8px;
+  font-size: 11px;
+  font-weight: 600;
+  border-radius: 999px;
+}
+
+.badgeExpired {
+  color: var(--red-ink);
+  background: var(--red-soft);
+}
+
+.badgeExpiring {
+  color: var(--amber-ink);
+  background: var(--amber-soft);
 }
 
 /* Legends and small stats */
@@ -127,43 +352,6 @@
   border-radius: 50%;
 }
 
-.dotGreen {
-  background: var(--green);
-}
-
-.dotAmber {
-  background: var(--amber);
-}
-
-.dotRed {
-  background: var(--red);
-}
-
-.insights {
-  display: flex;
-  gap: 10px;
-  margin-top: 15px;
-}
-
-.insight {
-  flex: 1;
-  min-width: 0;
-  padding: 14px;
-  background: var(--surface-sunken);
-  border-radius: 12px;
-}
-
-.insightLabel {
-  color: var(--muted);
-  font-size: 11px;
-}
-
-.insightValue {
-  margin-top: 6px;
-  font-size: 13px;
-  font-weight: 600;
-}
-
 .statList {
   display: flex;
   flex-direction: column;
@@ -180,14 +368,6 @@
 
 .statList dd {
   margin: 0;
-  font-weight: 600;
-}
-
-/* Employee directory */
-
-.inlineLink {
-  color: var(--pink-ink);
-  font-size: 13px;
   font-weight: 600;
 }
 
@@ -265,7 +445,8 @@
   }
 
   .grid,
-  .lowerGrid {
+  .lowerGrid,
+  .lowerGridSelf {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
@@ -276,12 +457,21 @@
   }
 
   .grid,
-  .lowerGrid {
+  .lowerGrid,
+  .gridSelf,
+  .lowerGridSelf {
     grid-template-columns: minmax(0, 1fr);
   }
 
-  .panelContent {
+  .renewal {
     flex-direction: column;
-    align-items: stretch;
+  }
+
+  .renewalWhen {
+    flex-direction: row;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+    text-align: left;
   }
 }

@@ -10,7 +10,7 @@ import {
   Users,
   type LucideIcon,
 } from 'lucide-react';
-import type { AppRole } from '@mcft/shared';
+import type { AppRole, Me } from '@mcft/shared';
 
 export interface NavItem {
   path: string;
@@ -20,6 +20,8 @@ export interface NavItem {
   subtitle: string;
   /** Roles that see this link and may open the page. The API enforces the same rules. */
   roles: readonly AppRole[];
+  /** Shown only to users whose sign-in is linked to an employee record. */
+  requiresEmployee?: boolean;
 }
 
 const EVERYONE = ['employee', 'manager', 'hr', 'admin'] as const satisfies readonly AppRole[];
@@ -38,7 +40,9 @@ export const PROFILE_NAV: NavItem = {
   label: 'My Profile',
   icon: CircleUser,
   subtitle: 'Your skills, certifications and training.',
-  roles: ['employee'],
+  // Managers and HR staff are employees too, and submit their own records for review.
+  roles: EVERYONE,
+  requiresEmployee: true,
 };
 
 export const SECTION_NAV: readonly NavItem[] = [
@@ -96,3 +100,8 @@ export const SETTINGS_NAV: NavItem = {
 
 /** Every page link in sidebar order, before settings. */
 export const MAIN_NAV: readonly NavItem[] = [DASHBOARD_NAV, PROFILE_NAV, ...SECTION_NAV];
+
+/** Whether the signed-in user gets this link. */
+export function canSeeNav(me: Pick<Me, 'role' | 'employee'>, item: NavItem): boolean {
+  return item.roles.includes(me.role) && (!item.requiresEmployee || me.employee !== null);
+}

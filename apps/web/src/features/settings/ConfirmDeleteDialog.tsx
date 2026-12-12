@@ -5,7 +5,7 @@ import { Dialog } from '../../components/ui/Dialog';
 import { ApiError } from '../../lib/apiClient';
 import type { ReferenceRecord } from './formValues';
 import { useDeleteReference } from './useReferenceData';
-import styles from './Settings.module.css';
+import styles from '../../components/ui/Form.module.css';
 
 interface ConfirmDeleteDialogProps {
   resource: ReferenceResourceDefinition;

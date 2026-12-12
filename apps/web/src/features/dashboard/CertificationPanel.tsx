@@ -1,49 +1,76 @@
-import { ChartPie } from 'lucide-react';
+import { Award } from 'lucide-react';
+import {
+  VALIDITY_LABELS,
+  VALIDITY_STATUSES,
+  type DashboardReport,
+  type ValidityStatus,
+} from '@mcft/shared';
 import { EmptyState } from '../../components/ui/EmptyState';
 import { Panel } from '../../components/ui/Panel';
-import { StatValue } from '../../components/ui/StatValue';
-import { cx } from '../../lib/cx';
+import { SegmentedBar, type Segment } from '../../components/ui/SegmentedBar';
 import styles from './Dashboard.module.css';
 import { formatCount } from './format';
-import type { DashboardFigures } from './types';
 
-export function CertificationPanel({ figures }: { figures: DashboardFigures }) {
-  const certs = figures.certifications;
+/** Status fills, in bar order. Checked together for colour-blind separation. */
+const FILLS: Record<ValidityStatus, Pick<Segment, 'color' | 'ink'>> = {
+  active: { color: 'var(--green)', ink: 'light' },
+  expiring: { color: 'var(--amber)', ink: 'dark' },
+  expired: { color: 'var(--red)', ink: 'light' },
+  no_expiry: { color: 'var(--chart-blue)', ink: 'light' },
+};
+
+export function CertificationPanel({ report }: { report: DashboardReport }) {
+  const counts = report.certifications;
+  const total = VALIDITY_STATUSES.reduce((sum, status) => sum + counts[status], 0);
+  const segments: Segment[] = VALIDITY_STATUSES.map((status) => ({
+    key: status,
+    label: VALIDITY_LABELS[status],
+    value: counts[status],
+    ...FILLS[status],
+  }));
+  const self = report.scope === 'self';
+
   return (
     <Panel
-      title="Certification Monitoring"
-      action={{ to: '/certifications', label: 'View all', srContext: 'certifications' }}
+      title={self ? 'My Certifications' : 'Certification Monitoring'}
+      action={
+        self
+          ? { to: '/profile', label: 'Open profile', srContext: 'to manage certifications' }
+          : { to: '/certifications', label: 'View all', srContext: 'certifications' }
+      }
     >
-      <div className={styles.panelContent}>
+      {total === 0 ? (
         <EmptyState
-          icon={ChartPie}
-          title="No certifications recorded yet"
-          description="The status chart appears once certifications are added."
+          icon={Award}
+          title="No verified certifications yet"
+          description={
+            self
+              ? 'Add your certifications on your profile. They count here once verified.'
+              : 'Certifications count here once they are recorded and verified.'
+          }
         />
-        <ul className={styles.legend} aria-label="Certification status">
-          <li>
-            <span className={cx(styles.dot, styles.dotGreen)} aria-hidden="true" />
-            Active
-            <span className={styles.legendValue}>
-              <StatValue value={formatCount(certs?.active)} />
-            </span>
-          </li>
-          <li>
-            <span className={cx(styles.dot, styles.dotAmber)} aria-hidden="true" />
-            Expiring
-            <span className={styles.legendValue}>
-              <StatValue value={formatCount(certs?.expiring)} />
-            </span>
-          </li>
-          <li>
-            <span className={cx(styles.dot, styles.dotRed)} aria-hidden="true" />
-            Expired
-            <span className={styles.legendValue}>
-              <StatValue value={formatCount(certs?.expired)} />
-            </span>
-          </li>
-        </ul>
-      </div>
+      ) : (
+        <div className={styles.split}>
+          <p className={styles.splitTotal}>
+            <span className={styles.splitValue}>{formatCount(total)}</span> verified
+            {total === 1 ? ' certification' : ' certifications'}
+          </p>
+          <SegmentedBar segments={segments} label="Certifications by status" />
+          <ul className={styles.legend} aria-label="Certification status">
+            {segments.map((segment) => (
+              <li key={segment.key}>
+                <span
+                  className={styles.dot}
+                  style={{ background: segment.color }}
+                  aria-hidden="true"
+                />
+                {segment.label}{' '}
+                <span className={styles.legendValue}>{formatCount(segment.value)}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
     </Panel>
   );
 }

@@ -14,6 +14,7 @@ import { ReferenceFormDialog } from './ReferenceFormDialog';
 import { ReferenceTable, ReferenceTableSkeleton } from './ReferenceTable';
 import { RESOURCE_UI } from './resourceUi';
 import { useLookups, useReferenceList, useToggleActive } from './useReferenceData';
+import formStyles from '../../components/ui/Form.module.css';
 import styles from './Settings.module.css';
 
 type DialogState =
@@ -155,7 +156,7 @@ function ResourceManager({ resource }: { resource: ReferenceResourceDefinition }
         {status}
       </p>
       {actionError && (
-        <p className={styles.formError} role="alert">
+        <p className={formStyles.formError} role="alert">
           {actionError}
         </p>
       )}

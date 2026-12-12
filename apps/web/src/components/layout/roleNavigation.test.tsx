@@ -1,6 +1,7 @@
 import { screen, within } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import type { AppRole } from '@mcft/shared';
+import { fakeMe } from '../../test/fakeAuth';
 import { renderRoute } from '../../test/renderRoute';
 
 const SECTIONS = [
@@ -23,14 +24,19 @@ function navLinkNames(): string[] {
 describe('navigation by role', () => {
   const expected: Record<AppRole, string[]> = {
     employee: ['Dashboard', 'My Profile'],
-    manager: ['Dashboard', ...SECTIONS],
-    hr: ['Dashboard', ...SECTIONS, 'Settings'],
+    manager: ['Dashboard', 'My Profile', ...SECTIONS],
+    hr: ['Dashboard', 'My Profile', ...SECTIONS, 'Settings'],
     admin: ['Dashboard', ...SECTIONS, 'Settings'],
   };
 
   it.each(Object.entries(expected))('shows %s only their own links', async (role, links) => {
     await renderRoute('/', { role: role as AppRole });
     expect(navLinkNames()).toEqual(links);
+  });
+
+  it('hides My Profile from staff whose sign-in has no employee record', async () => {
+    await renderRoute('/', { role: 'hr', me: fakeMe('hr', { employee: null }) });
+    expect(navLinkNames()).not.toContain('My Profile');
   });
 
   it('hides the employee search from employees', async () => {

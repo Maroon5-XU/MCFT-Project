@@ -4,7 +4,7 @@ import { cx } from '../../lib/cx';
 import type { ReferenceRecord } from './formValues';
 import type { FieldDef, ResourceUi } from './resourceUi';
 import type { Lookups } from './useReferenceData';
-import styles from './Settings.module.css';
+import styles from '../../components/ui/Table.module.css';
 
 interface ReferenceTableProps {
   resource: ReferenceResourceDefinition;

@@ -2,7 +2,7 @@ import { NavLink } from 'react-router';
 import logoUrl from '../../assets/mcft-logo.webp';
 import { hasRole, useMe } from '../../auth/authContext';
 import { cx } from '../../lib/cx';
-import { MAIN_NAV, SETTINGS_NAV, type NavItem } from '../../navigation';
+import { canSeeNav, MAIN_NAV, SETTINGS_NAV, type NavItem } from '../../navigation';
 import styles from './Sidebar.module.css';
 
 function SidebarLink({ item }: { item: NavItem }) {
@@ -24,7 +24,7 @@ function SidebarLink({ item }: { item: NavItem }) {
 
 export function Sidebar() {
   const me = useMe();
-  const items = MAIN_NAV.filter((item) => hasRole(me, item.roles));
+  const items = MAIN_NAV.filter((item) => canSeeNav(me, item));
 
   return (
     <aside className={styles.sidebar}>
