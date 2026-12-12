@@ -130,6 +130,15 @@
   border-radius: var(--radius-sm);
 }
 
+.requested {
+  padding: 10px 14px;
+  color: var(--amber-ink);
+  font-size: 13px;
+  line-height: 1.5;
+  background: var(--amber-soft);
+  border-radius: var(--radius-sm);
+}
+
 .fileInput {
   padding: 8px !important;
 }

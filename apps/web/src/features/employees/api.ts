@@ -28,6 +28,7 @@ export const queryKeys = {
   certificationList: (query: Partial<CertificationListQuery>) =>
     ['certifications', 'list', query] as const,
   dashboard: ['reports', 'dashboard'] as const,
+  verifications: ['verifications'] as const,
 };
 
 /** Builds a query string from defined, non-empty values only. */
@@ -70,13 +71,14 @@ export function useEmployeeProfile(id: string, history = false) {
 }
 
 /** Everything that shows employee data; refreshed after any change to an employee or record. */
-function useInvalidateEmployeeData() {
+export function useInvalidateEmployeeData() {
   const queryClient = useQueryClient();
   return () =>
     Promise.all([
       queryClient.invalidateQueries({ queryKey: queryKeys.employees }),
       queryClient.invalidateQueries({ queryKey: queryKeys.certifications }),
       queryClient.invalidateQueries({ queryKey: queryKeys.dashboard }),
+      queryClient.invalidateQueries({ queryKey: queryKeys.verifications }),
     ]);
 }
 

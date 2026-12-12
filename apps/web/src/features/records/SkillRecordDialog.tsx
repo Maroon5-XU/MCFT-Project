@@ -97,6 +97,7 @@ export function SkillRecordDialog({
       }
       submitLabel={record ? 'Save changes' : mode === 'self' ? 'Send for review' : 'Save skill'}
       state={state}
+      {...(record ? { record } : {})}
       notice={notice}
       onClose={onClose}
     >

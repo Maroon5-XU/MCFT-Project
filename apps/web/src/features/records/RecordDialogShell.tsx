@@ -1,5 +1,5 @@
 import { useEffect, type ReactNode } from 'react';
-import { EVIDENCE_CONTENT_TYPES } from '@mcft/shared';
+import { EVIDENCE_CONTENT_TYPES, type VerificationInfo } from '@mcft/shared';
 import { buttonClass, secondaryButtonClass } from '../../components/ui/buttonStyles';
 import { Dialog } from '../../components/ui/Dialog';
 import { Field } from '../../components/ui/Field';
@@ -27,6 +27,8 @@ interface RecordDialogShellProps {
   notice?: ReactNode;
   /** Offer an evidence file (certifications and training). */
   evidence?: { hasFile: boolean };
+  /** The record being edited, so a reviewer's request for changes is shown with the form. */
+  record?: Pick<VerificationInfo, 'verification_status' | 'review_remarks' | 'reviewed_by'>;
   onClose: () => void;
   children: ReactNode;
 }
@@ -38,9 +40,12 @@ export function RecordDialogShell({
   state,
   notice,
   evidence,
+  record,
   onClose,
   children,
 }: RecordDialogShellProps) {
+  const requested =
+    record?.verification_status === 'changes_requested' && record.review_remarks ? record : null;
   const { formRef } = state;
 
   useEffect(() => {
@@ -61,6 +66,12 @@ export function RecordDialogShell({
           <div className={form.formError} role="alert">
             <p>{state.formError}</p>
           </div>
+        )}
+        {requested && (
+          <p className={form.requested}>
+            <strong>{requested.reviewed_by?.name ?? 'Your reviewer'} asked for changes:</strong> “
+            {requested.review_remarks}” Saving sends it back for review.
+          </p>
         )}
         {notice && <p className={form.notice}>{notice}</p>}
         {children}

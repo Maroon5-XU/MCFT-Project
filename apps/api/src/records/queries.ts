@@ -24,11 +24,20 @@ export const RECORD_TABLES = {
 
 export type RecordTable = (typeof RECORD_TABLES)[RecordKind];
 
+/** The column naming what a record is about; it never changes over the record's versions. */
+export const RECORD_IDENTITIES = {
+  skills: 'skill_id',
+  certifications: 'certification_type_id',
+  training: 'training_program_id',
+} as const satisfies Record<RecordKind, string>;
+
 export interface RecordFilter {
   /** Records of one employee. */
   employeeId?: string;
   /** One record. */
   recordId?: string;
+  /** Several records, e.g. one page of the review queue. */
+  recordIds?: readonly string[];
   /** Limit to these statuses. Omit for every status. */
   statuses?: readonly VerificationStatus[];
 }
@@ -48,6 +57,9 @@ function filterCondition(alias: string, filter: RecordFilter): Expression<SqlBoo
     parts.push(sql<boolean>`${sql.ref(`${alias}.employee_id`)} = ${filter.employeeId}`);
   }
   if (filter.recordId) parts.push(sql<boolean>`${sql.ref(`${alias}.id`)} = ${filter.recordId}`);
+  if (filter.recordIds) {
+    parts.push(sql<boolean>`${sql.ref(`${alias}.id`)} = any(${[...filter.recordIds]}::uuid[])`);
+  }
   if (filter.statuses) {
     parts.push(
       sql<boolean>`${sql.ref(`${alias}.verification_status`)} = any(${[...filter.statuses]}::public.verification_status[])`,

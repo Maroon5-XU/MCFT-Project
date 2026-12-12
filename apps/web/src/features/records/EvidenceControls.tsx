@@ -3,7 +3,8 @@ import { useRef } from 'react';
 import { EVIDENCE_CONTENT_TYPES } from '@mcft/shared';
 import table from '../../components/ui/Table.module.css';
 import { formErrorMessage } from '../../lib/forms';
-import { useOpenEvidence, useUploadEvidence, type EvidenceKind } from '../employees/api';
+import { useUploadEvidence, type EvidenceKind } from '../employees/api';
+import { useViewEvidence } from './useViewEvidence';
 import { evidenceFileError } from './useRecordForm';
 
 interface EvidenceControlsProps {
@@ -28,23 +29,14 @@ export function EvidenceControls({
   onMessage,
 }: EvidenceControlsProps) {
   const inputRef = useRef<HTMLInputElement>(null);
-  const open = useOpenEvidence();
+  const open = useViewEvidence();
   const upload = useUploadEvidence();
   const target = { kind, employeeId, recordId };
 
   async function view() {
-    // Open the tab during the click so pop-up blockers allow it, then point it at the file.
-    const tab = window.open('', '_blank');
     try {
-      const url = await open.mutateAsync(target);
-      if (tab) {
-        tab.opener = null;
-        tab.location.href = url;
-      } else {
-        window.location.assign(url);
-      }
+      await open.view(target);
     } catch (err) {
-      tab?.close();
       onMessage(`Could not open the file. ${formErrorMessage(err)}`, true);
     }
   }

@@ -47,3 +47,19 @@ export function initials(name: string): string {
     .filter((_, index, all) => index === 0 || index === all.length - 1)
     .join('');
 }
+
+const relative = new Intl.RelativeTimeFormat('en-PH', { numeric: 'auto' });
+const UNITS: readonly [Intl.RelativeTimeFormatUnit, number][] = [
+  ['day', 86_400_000],
+  ['hour', 3_600_000],
+  ['minute', 60_000],
+];
+
+/** "3 days ago", "2 hours ago", "just now", for a timestamp in the past. */
+export function timeAgo(value: string, now: number = Date.now()): string {
+  const elapsed = now - new Date(value).getTime();
+  for (const [unit, size] of UNITS) {
+    if (elapsed >= size) return relative.format(-Math.floor(elapsed / size), unit);
+  }
+  return 'just now';
+}

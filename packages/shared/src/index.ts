@@ -8,3 +8,4 @@ export * from './profile';
 export * from './records';
 export * from './reference';
 export * from './reports';
+export * from './verifications';

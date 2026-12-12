@@ -1,12 +1,13 @@
 import { X } from 'lucide-react';
 import { useEffect, useId, useRef, type ReactNode } from 'react';
+import { cx } from '../../lib/cx';
 import styles from './Dialog.module.css';
 
 interface DialogProps {
   title: string;
   onClose: () => void;
-  /** `wide` fits two form fields side by side. */
-  size?: 'default' | 'wide';
+  /** `wide` fits two form fields side by side; `drawer` is a full-height panel on the right. */
+  size?: 'default' | 'wide' | 'drawer';
   children: ReactNode;
 }
 
@@ -32,7 +33,7 @@ export function Dialog({ title, onClose, size = 'default', children }: DialogPro
   return (
     <dialog
       ref={ref}
-      className={size === 'wide' ? `${styles.dialog} ${styles.wide}` : styles.dialog}
+      className={cx(styles.dialog, size !== 'default' && styles[size])}
       aria-labelledby={titleId}
       onCancel={(event) => {
         event.preventDefault();

@@ -253,3 +253,14 @@
   width: 14px;
   height: 14px;
 }
+
+/* Confirmation after an action, inside a polite live region */
+
+.success {
+  margin-bottom: 14px;
+  padding: 10px 14px;
+  color: var(--green-ink);
+  font-size: 13px;
+  background: var(--green-soft);
+  border-radius: var(--radius-sm);
+}

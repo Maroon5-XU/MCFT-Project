@@ -17,6 +17,7 @@ import { meRouter } from './routes/me';
 import { recordsRouter } from './routes/records';
 import { referenceRouter } from './routes/reference';
 import { reportsRouter } from './routes/reports';
+import { verificationsRouter } from './routes/verifications';
 import type { EvidenceStorage } from './storage';
 
 export const API_PREFIX = '/api/v1';
@@ -86,6 +87,7 @@ export function createApp({ config, logger, db, verifyToken, storage }: AppDeps)
   protectedApi.use(employeesRouter({ db }));
   protectedApi.use(recordsRouter({ db, storage, logger }));
   protectedApi.use(reportsRouter({ db }));
+  protectedApi.use(verificationsRouter({ db }));
   app.use(API_PREFIX, protectedApi);
 
   app.use(notFound);

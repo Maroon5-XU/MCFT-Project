@@ -8,6 +8,7 @@ import { DashboardPage } from './features/dashboard/DashboardPage';
 import { EmployeeProfilePage } from './features/employees/EmployeeProfilePage';
 import { EmployeesPage } from './features/employees/EmployeesPage';
 import { MyProfilePage } from './features/employees/MyProfilePage';
+import { VerificationsPage } from './features/verifications/VerificationsPage';
 import { ReferenceResourcePage } from './features/settings/ReferenceResourcePage';
 import { SettingsIndexPage } from './features/settings/SettingsIndexPage';
 import type { PageHandle } from './lib/pageHandle';
@@ -27,6 +28,7 @@ const PAGES: Partial<Record<string, ReactElement>> = {
   '/profile': <MyProfilePage />,
   '/employees': <EmployeesPage />,
   '/certifications': <CertificationsPage />,
+  '/verifications': <VerificationsPage />,
 };
 
 function navRoute(item: NavItem): RouteObject {

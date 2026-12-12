@@ -142,7 +142,11 @@ export function useRecordForm<V extends object>(options: RecordFormOptions<V>) {
         : `${capitalise(label)} added.`
       : editingVerified && mode === 'self'
         ? 'Change sent for review. The verified details stay in place until it is approved.'
-        : `${capitalise(label)} saved.`;
+        : mode === 'self' && record.verification_status === 'changes_requested'
+          ? `${capitalise(label)} resubmitted for review.`
+          : mode === 'self' && record.verification_status === 'pending'
+            ? `${capitalise(label)} updated. It is still waiting for review.`
+            : `${capitalise(label)} saved.`;
 
     if (file && target && kind !== 'skills') {
       setUploading(true);

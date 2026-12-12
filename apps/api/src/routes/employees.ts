@@ -20,6 +20,7 @@ import {
 } from '../auth/scope';
 import type { AuthContext } from '../auth/context';
 import { withActor, type Database } from '../db';
+import { likePattern } from '../db/search';
 import { AppError } from '../errors';
 import { bodyOf, etag, parseIdParam, parseIfMatch } from '../http';
 import {
@@ -30,11 +31,6 @@ import {
 } from '../records/queries';
 
 const NAME_SQL = sql`lower(e.first_name || ' ' || coalesce(e.middle_name || ' ', '') || e.last_name)`;
-
-/** Escapes LIKE wildcards so a search for "50%" matches the text, not everything. */
-function likePattern(text: string): string {
-  return `%${text.toLowerCase().replace(/[\\%_]/g, (char) => `\\${char}`)}%`;
-}
 
 const VALID_CERT_STATUSES = ['active', 'expiring', 'no_expiry'];
 

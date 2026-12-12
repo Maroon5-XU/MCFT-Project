@@ -115,6 +115,7 @@ export function CertificationRecordDialog({
         record ? 'Save changes' : mode === 'self' ? 'Send for review' : 'Save certification'
       }
       state={state}
+      {...(record ? { record } : {})}
       notice={
         mode === 'self'
           ? 'A manager or HR checks your certificate before it counts as verified. Attach a scan or photo to speed this up.'

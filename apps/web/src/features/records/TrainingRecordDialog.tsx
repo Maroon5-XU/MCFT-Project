@@ -97,6 +97,7 @@ export function TrainingRecordDialog({
       title={record ? `Edit ${record.training_program.title}` : 'Add training'}
       submitLabel={record ? 'Save changes' : mode === 'self' ? 'Send for review' : 'Save training'}
       state={state}
+      {...(record ? { record } : {})}
       notice={
         mode === 'self'
           ? 'A manager or HR confirms your training before it counts toward required training.'

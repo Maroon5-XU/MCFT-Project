@@ -16,13 +16,10 @@ import { getAuth, type AuthContext } from '../auth/context';
 import { requireRole } from '../auth/middleware';
 import { employeeScope, seesEveryone } from '../auth/scope';
 import type { Database } from '../db';
+import { likePattern } from '../db/search';
 
 function emptyCounts(): ValidityCounts {
   return { active: 0, expiring: 0, expired: 0, no_expiry: 0 };
-}
-
-function likePattern(text: string): string {
-  return `%${text.toLowerCase().replace(/[\\%_]/g, (char) => `\\${char}`)}%`;
 }
 
 /** Filters shared by the monitoring rows and the per-status counts. Status is applied separately. */

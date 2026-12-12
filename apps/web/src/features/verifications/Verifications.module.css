@@ -1,0 +1,154 @@
+.panel {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  padding: 18px 24px 24px;
+}
+
+.person {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  padding: 14px;
+  background: var(--surface-sunken);
+  border-radius: var(--radius-sm);
+}
+
+.avatar {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  color: #fff;
+  font-size: 14px;
+  font-weight: 700;
+  background: var(--brand-gradient);
+  border-radius: 50%;
+}
+
+.personName {
+  color: var(--pink-ink);
+  font-weight: 700;
+}
+
+.personMeta {
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.subject {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+
+.subjectTitle {
+  font-size: 17px;
+  font-weight: 700;
+}
+
+.submitted {
+  margin-top: 4px;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.earlier {
+  padding: 10px 14px;
+  color: var(--amber-ink);
+  font-size: 13px;
+  line-height: 1.5;
+  background: var(--amber-soft);
+  border-radius: var(--radius-sm);
+}
+
+.fields {
+  display: grid;
+  grid-template-columns: minmax(110px, auto) 1fr;
+  gap: 10px 16px;
+  margin: 0;
+  font-size: 14px;
+}
+
+.fieldRow {
+  display: contents;
+}
+
+.fields dt {
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.fields dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.changed {
+  font-weight: 600;
+}
+
+.was {
+  display: block;
+  margin-top: 2px;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 400;
+}
+
+.decision {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding-top: 18px;
+  border-top: 1px solid var(--line);
+}
+
+/* Queue rows */
+
+.subjectCell {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.kindLabel {
+  display: inline-flex;
+  gap: 6px;
+  align-items: center;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.kindLabel svg {
+  width: 14px;
+  height: 14px;
+}
+
+.statusSwitch {
+  display: inline-flex;
+  gap: 4px;
+  margin-bottom: 14px;
+  padding: 4px;
+  background: var(--surface-sunken);
+  border-radius: 999px;
+}
+
+.statusOption {
+  padding: 7px 14px;
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 600;
+  background: transparent;
+  border: none;
+  border-radius: 999px;
+  cursor: pointer;
+}
+
+.statusOption[aria-pressed='true'] {
+  color: var(--ink);
+  background: var(--surface);
+  box-shadow: 0 1px 3px rgb(0 0 0 / 12%);
+}

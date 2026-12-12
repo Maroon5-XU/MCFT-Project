@@ -20,6 +20,7 @@ It does not handle payroll, attendance, leave, recruitment, accounting or automa
 apps/web          React app (dashboard, employees, verifications, ...)
 apps/api          Express REST API under /api/v1
 packages/shared   Zod schemas, enums and API types shared by web and API
+e2e/              Playwright end-to-end tests of the main flows
 legacy/           Original static dashboard mockup, kept for reference until fully ported
 ```
 
@@ -76,9 +77,16 @@ Run from the repository root:
 | `pnpm lint`      | ESLint, including accessibility and hook rules |
 | `pnpm format`    | Format everything with Prettier                |
 | `pnpm test`      | Unit and API tests in every package            |
+| `pnpm test:e2e`  | Browser tests of the main flows (see below)    |
 | `pnpm build`     | Production builds of the web app and API       |
 
 CI runs the same steps on every pull request.
+
+`pnpm test:e2e` starts its own web app, API and auth stand-in on ports 5180, 4180 and 54380
+against a throwaway `mcft_e2e` database, so it never touches development data. It needs the
+local Postgres on 54322 and a Chromium for Playwright: run
+`pnpm --filter @mcft/e2e exec playwright install chromium` once, or point `PW_CHROMIUM_PATH` at
+an existing Chromium binary.
 
 ## API conventions
 
@@ -114,7 +122,7 @@ CI runs the same steps on every pull request.
 ## Delivery phases
 
 1. Foundation: monorepo, CI, app shell, API skeleton
-2. Data and access: database schema, Supabase Auth, roles, reference data _(this phase)_
+2. Data and access: database schema, Supabase Auth, roles, reference data
 3. Records and monitoring: employee profiles, HR entry, evidence uploads, certification monitoring, live dashboard
-4. Verification: employee submissions, review queue, versioning, audit log
+4. Verification: employee submissions, review queue, versioning, audit log _(this phase)_
 5. Search and reporting: qualified-employee finder, skills matrix, training compliance, deploy
