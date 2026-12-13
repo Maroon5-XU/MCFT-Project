@@ -17,6 +17,9 @@ test-results/
 *.csv
 !**/fixtures/**/*.csv
 
+# Vercel CLI link state
+.vercel/
+
 # Supabase local state
 supabase/.branches/
 supabase/.temp/

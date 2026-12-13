@@ -11,8 +11,9 @@ It does not handle payroll, attendance, leave, recruitment, accounting or automa
 | Web app | React 19, TypeScript, Vite, React Router, TanStack Query, CSS Modules     |
 | API     | Node 22, Express 5, TypeScript, Zod validation                            |
 | Shared  | `@mcft/shared`: Zod schemas and types used by both the web app and API    |
-| Data    | Supabase (Postgres, Auth, Storage), added in phase 2                      |
-| Quality | Vitest, Testing Library, Supertest, ESLint, Prettier, GitHub Actions (CI) |
+| Data    | Supabase (Postgres, Auth, Storage)                                        |
+| Quality | Vitest, Testing Library, Supertest, Playwright, axe, ESLint, Prettier, CI |
+| Hosting | Vercel (static web app and one Function for the API), Supabase            |
 
 ## Repository layout
 
@@ -20,13 +21,16 @@ It does not handle payroll, attendance, leave, recruitment, accounting or automa
 apps/web          React app (dashboard, employees, verifications, ...)
 apps/api          Express REST API under /api/v1
 packages/shared   Zod schemas, enums and API types shared by web and API
-e2e/              Playwright end-to-end tests of the main flows
+e2e/              Playwright end-to-end and accessibility tests of the main flows
+api/              Vercel Function entry that serves the built API
+docs/             Deployment guide
+supabase/         Migrations, synthetic seed data and database tests
 legacy/           Original static dashboard mockup, kept for reference until fully ported
 ```
 
 ## Getting started
 
-Prerequisites: Node 22 or newer, pnpm 10 (`corepack enable` installs the pinned version) and
+Prerequisites: Node 22, pnpm 10 (`corepack enable` installs the pinned version) and
 PostgreSQL 15 or newer listening on port 54322. `supabase start` provides one; so does any local
 Postgres with `-p 54322`.
 
@@ -53,15 +57,12 @@ All use the `DEMO_USER_PASSWORD` from `.env`. They are linked to invented employ
 | Manager  | liza.fernandez@example.com     | Operations department only        |
 | Employee | emmanuel.tolentino@example.com | Their own profile and submissions |
 
-### Hosted Supabase
+### Hosted deployment
 
-1. Apply `supabase/migrations` and `supabase/seed.sql` to the project (`supabase db push`, or the
-   SQL editor in order). Never run `supabase/tests/local-bootstrap.sql` there.
-2. In the SQL editor: `alter role mcft_api with login password '<generated secret>';` and use that
-   password in the API's `DATABASE_URL`.
-3. Set `SUPABASE_URL`, `SUPABASE_SECRET_KEY`, `DEMO_USER_PASSWORD` and `DATABASE_URL` in `.env`,
-   then run `pnpm demo-users` to create the demo accounts. Use a private password here: the
-   hosted app is on the internet, and the script refuses the local default.
+The app deploys as one Vercel project (web app plus the API as a Vercel Function) on a new
+Supabase project. [docs/DEPLOY.md](docs/DEPLOY.md) has the full steps: Supabase settings,
+migrations, the API's database login, Vercel environment variables, demo accounts and a smoke
+test.
 
 ## Scripts
 
@@ -125,4 +126,4 @@ an existing Chromium binary.
 2. Data and access: database schema, Supabase Auth, roles, reference data
 3. Records and monitoring: employee profiles, HR entry, evidence uploads, certification monitoring, live dashboard
 4. Verification: employee submissions, review queue, versioning, audit log
-5. Search and reporting: qualified-employee finder, skills matrix, training compliance, profile completeness, deploy _(this phase)_
+5. Search and reporting: qualified-employee finder, skills matrix, training compliance, profile completeness, deployment _(this phase)_

@@ -2,7 +2,7 @@ import request from 'supertest';
 import { afterAll, describe, expect, it } from 'vitest';
 import { apiErrorBodySchema, healthResponseSchema } from '@mcft/shared';
 import { createApp } from '../src/app';
-import { createDb } from '../src/db';
+import { createDb, databaseSsl } from '../src/db';
 import {
   ALLOWED_ORIGIN,
   bearerFor,
@@ -99,6 +99,31 @@ describe('database connection loss', () => {
     const again = await sql<{ ok: number }>`select 1 as ok`.execute(local);
     expect(again.rows[0]?.ok).toBe(1);
     await local.destroy();
+  });
+});
+
+describe('database role limits', () => {
+  it('applies the statement and idle-transaction timeouts to the API role', async () => {
+    const { sql } = await import('kysely');
+    // Set on the role (not per connection), so they also hold behind a transaction pooler.
+    const timeouts = await sql<{ statement: string; idle: string }>`
+      select current_setting('statement_timeout') as statement,
+             current_setting('idle_in_transaction_session_timeout') as idle`.execute(db);
+    expect(timeouts.rows[0]).toEqual({ statement: '10s', idle: '30s' });
+  });
+});
+
+describe('databaseSsl', () => {
+  it('stays off without a CA certificate', () => {
+    expect(databaseSsl(undefined)).toBeUndefined();
+  });
+
+  it('verifies the server and restores newlines escaped by hosting dashboards', () => {
+    const pem = '-----BEGIN CERTIFICATE-----\\nMIIB\\n-----END CERTIFICATE-----';
+    expect(databaseSsl(pem)).toEqual({
+      ca: '-----BEGIN CERTIFICATE-----\nMIIB\n-----END CERTIFICATE-----',
+      rejectUnauthorized: true,
+    });
   });
 });
 

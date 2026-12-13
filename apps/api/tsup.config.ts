@@ -1,7 +1,8 @@
 import { defineConfig } from 'tsup';
 
 export default defineConfig({
-  entry: ['src/server.ts'],
+  // server: long-running Node process. handler: the Vercel Function's entry (no listen()).
+  entry: ['src/server.ts', 'src/handler.ts'],
   format: ['esm'],
   platform: 'node',
   target: 'node22',

@@ -17,15 +17,32 @@ const NUMERIC_OID = 1700;
 pg.types.setTypeParser(DATE_OID, (value) => value);
 pg.types.setTypeParser(NUMERIC_OID, (value) => Number(value));
 
-export function createDb(connectionString: string, poolMax: number, logger?: Logger): Database {
+/**
+ * TLS settings for a hosted database. With the provider's CA certificate (Supabase: Database
+ * Settings, SSL Configuration) the server is fully verified; without one, local connections stay
+ * plain. Keep `sslmode` out of DATABASE_URL: settings in the URL override these.
+ */
+export function databaseSsl(caCertificate: string | undefined): pg.PoolConfig['ssl'] {
+  if (!caCertificate) return undefined;
+  // Hosting dashboards often store a pasted PEM with literal "\n" sequences.
+  return { ca: caCertificate.replace(/\\n/g, '\n'), rejectUnauthorized: true };
+}
+
+export function createDb(
+  connectionString: string,
+  poolMax: number,
+  logger?: Logger,
+  ssl?: pg.PoolConfig['ssl'],
+): Database {
   const pool = new pg.Pool({
     connectionString,
     max: poolMax,
     idleTimeoutMillis: 30_000,
     connectionTimeoutMillis: 5_000,
-    // Stops a runaway query from holding a connection the rest of the app needs.
-    statement_timeout: 10_000,
+    // statement_timeout is set on the mcft_api role (migration 20261213000100): the transaction
+    // pooler used in hosting rejects or drops per-connection settings.
     application_name: 'mcft-api',
+    ...(ssl ? { ssl } : {}),
   });
   // An idle connection can be cut by the server (restart, failover, pooler timeout). Without a
   // listener, pg re-throws that as an uncaught 'error' event and the whole API process exits.

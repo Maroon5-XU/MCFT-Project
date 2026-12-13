@@ -42,7 +42,8 @@ export default defineConfig({
             { name: 'react', test: /[\\/]node_modules[\\/](?:react|react-dom|scheduler)[\\/]/ },
             { name: 'router', test: /[\\/]node_modules[\\/]react-router[\\/]/ },
             { name: 'auth', test: /[\\/]node_modules[\\/]@supabase[\\/]/ },
-            { name: 'zod', test: /[\\/]node_modules[\\/]zod[\\/]/ },
+            // src/zodConfig.ts rides in the zod chunk so it runs before any chunk creates a schema.
+            { name: 'zod', test: /[\\/]node_modules[\\/]zod[\\/]|[\\/]src[\\/]zodConfig\.ts$/ },
             { name: 'vendor', test: /[\\/]node_modules[\\/]/ },
           ],
         },

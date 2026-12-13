@@ -28,6 +28,8 @@ const envSchema = z.object({
     .string()
     .regex(/^postgres(ql)?:\/\/.+/, 'DATABASE_URL must be a postgres:// connection string'),
   DATABASE_POOL_MAX: z.coerce.number().int().min(1).max(50).default(10),
+  /** PEM CA certificate of a hosted database, which turns on verified TLS. Unset locally. */
+  DATABASE_SSL_CA: z.string().min(1).optional(),
   /** Supabase project URL, e.g. https://abcd.supabase.co. Tokens are verified against its JWKS. */
   SUPABASE_URL: z
     .url()

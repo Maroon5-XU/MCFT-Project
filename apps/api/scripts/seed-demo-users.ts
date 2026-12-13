@@ -7,10 +7,12 @@
  *   SUPABASE_SECRET_KEY   secret (service role) key; never commit it or expose it to the browser
  *   DEMO_USER_PASSWORD    at least 10 characters, shared with the demo team only
  *   DATABASE_URL          connection that can write public.app_users (the mcft_api role)
+ *   DATABASE_SSL_CA       optional: the project's CA certificate, for a verified TLS connection
  */
 import { createClient } from '@supabase/supabase-js';
 import pg from 'pg';
 import { z } from 'zod';
+import { databaseSsl } from '../src/db';
 import { loadLocalEnvFile } from '../src/env';
 import { DEMO_USERS } from './demo-users';
 import { upsertAppUsers } from './local-db';
@@ -23,6 +25,7 @@ const env = z
     SUPABASE_SECRET_KEY: z.string().min(20),
     DEMO_USER_PASSWORD: z.string().min(10),
     DATABASE_URL: z.string().regex(/^postgres(ql)?:\/\//),
+    DATABASE_SSL_CA: z.string().min(1).optional(),
   })
   .parse(process.env);
 
@@ -69,7 +72,8 @@ for (const demo of DEMO_USERS) {
   linked.push({ ...demo, id });
 }
 
-const client = new pg.Client({ connectionString: env.DATABASE_URL });
+const ssl = databaseSsl(env.DATABASE_SSL_CA);
+const client = new pg.Client({ connectionString: env.DATABASE_URL, ...(ssl ? { ssl } : {}) });
 await client.connect();
 try {
   await client.query('begin');
