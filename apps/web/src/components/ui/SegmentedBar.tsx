@@ -1,3 +1,4 @@
+import { wholePercents } from '../../lib/wholePercents';
 import styles from './SegmentedBar.module.css';
 
 export interface Segment {
@@ -10,7 +11,6 @@ export interface Segment {
   ink?: 'light' | 'dark';
 }
 
-const percent = new Intl.NumberFormat('en-PH', { style: 'percent', maximumFractionDigits: 0 });
 /** Blocks narrower than this share print no figure; the legend and accessible name still carry it. */
 const LABEL_MIN_SHARE = 0.1;
 
@@ -20,11 +20,13 @@ const LABEL_MIN_SHARE = 0.1;
  */
 export function SegmentedBar({ segments, label }: { segments: readonly Segment[]; label: string }) {
   const total = segments.reduce((sum, segment) => sum + segment.value, 0);
+  const shares = wholePercents(segments.map((segment) => segment.value));
+  const shareOf = new Map(segments.map((segment, index) => [segment.key, shares[index] ?? 0]));
   const visible = segments.filter((segment) => segment.value > 0);
   const summary = `${label}: ${segments
     .map(
       (segment) =>
-        `${segment.label} ${segment.value}${total ? ` (${percent.format(segment.value / total)})` : ''}`,
+        `${segment.label} ${segment.value}${total ? ` (${shareOf.get(segment.key) ?? 0}%)` : ''}`,
     )
     .join(', ')}`;
 
@@ -32,6 +34,7 @@ export function SegmentedBar({ segments, label }: { segments: readonly Segment[]
     <div className={styles.bar} role="img" aria-label={summary}>
       {visible.map((segment) => {
         const share = segment.value / total;
+        const shown = `${shareOf.get(segment.key) ?? 0}%`;
         return (
           <span
             key={segment.key}
@@ -41,9 +44,9 @@ export function SegmentedBar({ segments, label }: { segments: readonly Segment[]
               background: segment.color,
               color: segment.ink === 'dark' ? 'var(--chart-label-dark)' : '#fff',
             }}
-            title={`${segment.label}: ${segment.value} (${percent.format(share)})`}
+            title={`${segment.label}: ${segment.value} (${shown})`}
           >
-            {share >= LABEL_MIN_SHARE ? percent.format(share) : ''}
+            {share >= LABEL_MIN_SHARE ? shown : ''}
           </span>
         );
       })}

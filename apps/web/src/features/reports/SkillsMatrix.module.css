@@ -1,0 +1,228 @@
+/* Ordinal blue ramp, one hue light to dark (validated: monotone lightness, light end 2.06:1 on
+   white). Levels 1-2 carry near-black figures, 3-5 white, all at 4.5:1 or better. */
+.matrix {
+  --level-1: #84b9f3;
+  --level-2: #519ced;
+  --level-3: #2370cd;
+  --level-4: #1757ac;
+  --level-5: #0e3d7e;
+
+  border-collapse: separate;
+  border-spacing: 0;
+  font-size: 13px;
+}
+
+.scroller {
+  max-height: min(70vh, 900px);
+}
+
+.matrix th,
+.matrix td {
+  border-bottom: 1px solid var(--line);
+}
+
+.matrix thead {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+}
+
+.matrix thead th,
+.corner {
+  padding: 10px 8px;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 600;
+  text-align: center;
+  background: var(--surface-header);
+}
+
+.corner {
+  position: sticky;
+  left: 0;
+  z-index: 3;
+}
+
+.matrix thead th[scope='colgroup'] {
+  color: var(--ink);
+  border-left: 2px solid var(--surface);
+}
+
+.skill {
+  min-width: 84px;
+  max-width: 108px;
+  vertical-align: bottom;
+  line-height: 1.3;
+  white-space: normal;
+}
+
+.skill a {
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.skill a:hover,
+.skill a:focus-visible {
+  color: var(--pink-ink);
+  text-decoration: underline;
+}
+
+/* Employee names stay visible while the skills scroll sideways. */
+.matrix tbody th,
+.matrix tfoot th {
+  position: sticky;
+  left: 0;
+  z-index: 1;
+  min-width: 200px;
+  padding: 8px 14px;
+  font-weight: 600;
+  text-align: left;
+  background: var(--surface);
+  box-shadow: 1px 0 0 var(--line);
+}
+
+.cell {
+  height: 40px;
+  padding: 0;
+  font-size: 13px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+  /* 2px surface gap between fills. */
+  border: 1px solid var(--surface);
+  border-radius: 6px;
+}
+
+.cell[data-level='1'] {
+  color: var(--chart-label-dark);
+  background: var(--level-1);
+}
+
+.cell[data-level='2'] {
+  color: var(--chart-label-dark);
+  background: var(--level-2);
+}
+
+.cell[data-level='3'] {
+  color: #fff;
+  background: var(--level-3);
+}
+
+.cell[data-level='4'] {
+  color: #fff;
+  background: var(--level-4);
+}
+
+.cell[data-level='5'] {
+  color: #fff;
+  background: var(--level-5);
+}
+
+.cell[data-level='none'] {
+  background: repeating-linear-gradient(135deg, transparent 0 5px, var(--line) 5px 6px);
+}
+
+.matrix tbody tr:hover th {
+  background: var(--pink-pale);
+}
+
+.matrix tfoot th,
+.matrix tfoot td {
+  background: var(--surface-header);
+  border-bottom: none;
+}
+
+.total {
+  padding: 8px 6px;
+  font-weight: 700;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+.totalSub {
+  display: block;
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 18px;
+  margin: 0 0 14px;
+  padding: 0;
+  font-size: 12px;
+  list-style: none;
+}
+
+.legend li {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.swatch {
+  display: inline-grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  font-size: 11px;
+  font-weight: 700;
+  border: 1px solid var(--line);
+  border-radius: 5px;
+}
+
+.swatch[data-level='1'] {
+  color: var(--chart-label-dark);
+  background: #84b9f3;
+}
+
+.swatch[data-level='2'] {
+  color: var(--chart-label-dark);
+  background: #519ced;
+}
+
+.swatch[data-level='3'] {
+  color: #fff;
+  background: #2370cd;
+}
+
+.swatch[data-level='4'] {
+  color: #fff;
+  background: #1757ac;
+}
+
+.swatch[data-level='5'] {
+  color: #fff;
+  background: #0e3d7e;
+}
+
+.swatch[data-level='none'] {
+  background: repeating-linear-gradient(135deg, transparent 0 5px, var(--line) 5px 6px);
+}
+
+/* On phones the name column gives up width so at least three skills fit beside it. */
+@media (max-width: 600px) {
+  .matrix tbody th,
+  .matrix tfoot th {
+    min-width: 0;
+    width: 128px;
+    max-width: 128px;
+    padding: 8px 10px;
+    font-size: 12px;
+    white-space: normal;
+  }
+
+  .skill {
+    min-width: 72px;
+  }
+}
+
+@media (forced-colors: active) {
+  .cell,
+  .swatch {
+    forced-color-adjust: none;
+  }
+}

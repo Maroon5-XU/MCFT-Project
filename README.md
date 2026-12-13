@@ -124,5 +124,5 @@ an existing Chromium binary.
 1. Foundation: monorepo, CI, app shell, API skeleton
 2. Data and access: database schema, Supabase Auth, roles, reference data
 3. Records and monitoring: employee profiles, HR entry, evidence uploads, certification monitoring, live dashboard
-4. Verification: employee submissions, review queue, versioning, audit log _(this phase)_
-5. Search and reporting: qualified-employee finder, skills matrix, training compliance, deploy
+4. Verification: employee submissions, review queue, versioning, audit log
+5. Search and reporting: qualified-employee finder, skills matrix, training compliance, profile completeness, deploy _(this phase)_

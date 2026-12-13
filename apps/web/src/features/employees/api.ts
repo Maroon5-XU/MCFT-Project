@@ -27,6 +27,8 @@ export const queryKeys = {
   certifications: ['certifications'] as const,
   certificationList: (query: Partial<CertificationListQuery>) =>
     ['certifications', 'list', query] as const,
+  /** Every report, the dashboard included: all derive from employee records. */
+  reports: ['reports'] as const,
   dashboard: ['reports', 'dashboard'] as const,
   verifications: ['verifications'] as const,
 };
@@ -77,7 +79,7 @@ export function useInvalidateEmployeeData() {
     Promise.all([
       queryClient.invalidateQueries({ queryKey: queryKeys.employees }),
       queryClient.invalidateQueries({ queryKey: queryKeys.certifications }),
-      queryClient.invalidateQueries({ queryKey: queryKeys.dashboard }),
+      queryClient.invalidateQueries({ queryKey: queryKeys.reports }),
       queryClient.invalidateQueries({ queryKey: queryKeys.verifications }),
     ]);
 }

@@ -13,6 +13,7 @@ import { errorHandler, notFound } from './middleware/errorHandler';
 import { REQUEST_ID_HEADER, getRequestId, requestId } from './middleware/requestId';
 import { employeesRouter } from './routes/employees';
 import { healthRouter } from './routes/health';
+import { insightsRouter } from './routes/insights';
 import { meRouter } from './routes/me';
 import { recordsRouter } from './routes/records';
 import { referenceRouter } from './routes/reference';
@@ -87,6 +88,7 @@ export function createApp({ config, logger, db, verifyToken, storage }: AppDeps)
   protectedApi.use(employeesRouter({ db }));
   protectedApi.use(recordsRouter({ db, storage, logger }));
   protectedApi.use(reportsRouter({ db }));
+  protectedApi.use(insightsRouter({ db }));
   protectedApi.use(verificationsRouter({ db }));
   app.use(API_PREFIX, protectedApi);
 

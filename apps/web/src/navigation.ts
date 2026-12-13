@@ -85,7 +85,7 @@ export const SECTION_NAV: readonly NavItem[] = [
     path: '/reports',
     label: 'Reports',
     icon: ChartColumn,
-    subtitle: 'Workforce competency reports.',
+    subtitle: 'Profile completeness across the workforce.',
     roles: STAFF,
   },
 ];

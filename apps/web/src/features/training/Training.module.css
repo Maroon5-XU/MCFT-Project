@@ -1,0 +1,70 @@
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 18px;
+  margin: 0 0 14px;
+  padding: 0;
+  font-size: 12px;
+  list-style: none;
+}
+
+.legend li {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.dot {
+  display: inline-block;
+  flex: none;
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
+}
+
+.progressCell {
+  min-width: 240px;
+}
+
+.progressCaption {
+  display: block;
+  margin-top: 6px;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.programMeta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 18px;
+  margin-top: 10px;
+  font-size: 13px;
+}
+
+.programMeta dd {
+  margin: 0;
+}
+
+.programMeta dt {
+  color: var(--muted);
+  font-weight: 600;
+}
+
+.programMeta div {
+  display: flex;
+  gap: 6px;
+}
+
+.summaryBar {
+  max-width: 640px;
+  margin-bottom: 18px;
+}
+
+/* A single filter should not stretch across the whole card. */
+.narrowFilters {
+  grid-template-columns: minmax(min(260px, 100%), 360px);
+}
+
+.legendValue {
+  font-weight: 700;
+}

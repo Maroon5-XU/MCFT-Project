@@ -8,6 +8,10 @@ import { DashboardPage } from './features/dashboard/DashboardPage';
 import { EmployeeProfilePage } from './features/employees/EmployeeProfilePage';
 import { EmployeesPage } from './features/employees/EmployeesPage';
 import { MyProfilePage } from './features/employees/MyProfilePage';
+import { ProfileCompletenessPage } from './features/reports/ProfileCompletenessPage';
+import { SkillsMatrixPage } from './features/reports/SkillsMatrixPage';
+import { ProgramCompliancePage } from './features/training/ProgramCompliancePage';
+import { TrainingPage } from './features/training/TrainingPage';
 import { VerificationsPage } from './features/verifications/VerificationsPage';
 import { ReferenceResourcePage } from './features/settings/ReferenceResourcePage';
 import { SettingsIndexPage } from './features/settings/SettingsIndexPage';
@@ -29,6 +33,9 @@ const PAGES: Partial<Record<string, ReactElement>> = {
   '/employees': <EmployeesPage />,
   '/certifications': <CertificationsPage />,
   '/verifications': <VerificationsPage />,
+  '/skills-matrix': <SkillsMatrixPage />,
+  '/training': <TrainingPage />,
+  '/reports': <ProfileCompletenessPage />,
 };
 
 function navRoute(item: NavItem): RouteObject {
@@ -44,6 +51,7 @@ function navRoute(item: NavItem): RouteObject {
 }
 
 const employeesNav = SECTION_NAV.find((item) => item.path === '/employees');
+const trainingNav = SECTION_NAV.find((item) => item.path === '/training');
 
 const settingsHandle: PageHandle = { title: SETTINGS_NAV.label, subtitle: SETTINGS_NAV.subtitle };
 const notFoundHandle: PageHandle = { title: 'Page not found', subtitle: '' };
@@ -75,6 +83,18 @@ export const routes: RouteObject[] = [
             handle: {
               title: 'Employee profile',
               subtitle: 'Skills, certifications and training on record.',
+            } satisfies PageHandle,
+          },
+          {
+            path: 'training/:programId',
+            element: (
+              <RequireRole roles={trainingNav?.roles ?? []}>
+                <ProgramCompliancePage />
+              </RequireRole>
+            ),
+            handle: {
+              title: 'Training compliance',
+              subtitle: 'Who has completed a required program, and who still needs it.',
             } satisfies PageHandle,
           },
           {

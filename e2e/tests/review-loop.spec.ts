@@ -1,4 +1,5 @@
-import { expect, test, type Browser, type Page } from '@playwright/test';
+import { expect, test, type Page } from '@playwright/test';
+import { signIn } from './helpers';
 
 /*
  * Phase 4 acceptance: an employee submits a skill, their manager asks for changes, the
@@ -6,20 +7,8 @@ import { expect, test, type Browser, type Page } from '@playwright/test';
  * context, as two people on two machines would.
  */
 
-const PASSWORD = 'demo-password';
 const EMPLOYEE = { email: 'emmanuel.tolentino@example.com', name: 'Emmanuel Tolentino' };
 const MANAGER = { email: 'paolo.dimaculangan@example.com' };
-
-async function signIn(browser: Browser, email: string): Promise<Page> {
-  const context = await browser.newContext();
-  const page = await context.newPage();
-  await page.goto('/login');
-  await page.getByLabel('Email').fill(email);
-  await page.getByLabel('Password', { exact: true }).fill(PASSWORD);
-  await page.getByRole('button', { name: 'Sign in' }).click();
-  await expect(page.getByRole('main')).toBeVisible();
-  return page;
-}
 
 function skillRow(page: Page, skill: string) {
   return page
