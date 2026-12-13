@@ -165,6 +165,81 @@ describe('GET /employees', () => {
     expect(missingNos.every((no) => no.startsWith('T-'))).toBe(true);
   });
 
+  it('answers the finder question with the record behind each match', async () => {
+    // "Who can handle refrigerant at level 3+, holds a valid EPA certificate and works in Luzon?"
+    const [skill, certType, location] = await Promise.all([
+      db
+        .selectFrom('skills')
+        .select('id')
+        .where('name', '=', 'Refrigerant Handling')
+        .executeTakeFirstOrThrow(),
+      db
+        .selectFrom('certification_types')
+        .select('id')
+        .where('name', '=', 'EPA Universal Refrigerant Handling')
+        .executeTakeFirstOrThrow(),
+      db.selectFrom('locations').select('id').where('name', '=', 'Luzon').executeTakeFirstOrThrow(),
+    ]);
+    const res = await request(app)
+      .get(
+        `/api/v1/employees?skill_id=${skill.id}&min_level=3&certification_type_id=${certType.id}` +
+          `&location_id=${location.id}&page_size=100`,
+      )
+      .set('Authorization', tokens.hr);
+    expect(res.status).toBe(200);
+    const rows = (res.body as List).data;
+
+    const expected = await db
+      .selectFrom('employees as e')
+      .select('e.id')
+      .where('e.employment_status', '=', 'active')
+      .where('e.location_id', '=', location.id)
+      .where((eb) =>
+        eb.exists(
+          eb
+            .selectFrom('employee_skills as es')
+            .innerJoin('competency_levels as cl', 'cl.id', 'es.competency_level_id')
+            .select('es.id')
+            .whereRef('es.employee_id', '=', 'e.id')
+            .where('es.skill_id', '=', skill.id)
+            .where('es.verification_status', '=', 'verified')
+            .where('cl.rank', '>=', 3),
+        ),
+      )
+      .where((eb) =>
+        eb.exists(
+          eb
+            .selectFrom('v_certification_status as cs')
+            .select('cs.id')
+            .whereRef('cs.employee_id', '=', 'e.id')
+            .where('cs.certification_type_id', '=', certType.id)
+            .where('cs.verification_status', '=', 'verified')
+            .where('cs.validity_status', 'in', ['active', 'expiring', 'no_expiry']),
+        ),
+      )
+      .execute();
+    expect(expected.length).toBeGreaterThan(0);
+    expect(rows.map((row) => row.id).sort()).toEqual(expected.map((row) => row.id).sort());
+
+    for (const row of rows) {
+      expect(row.location?.name).toBe('Luzon');
+      expect(row.matches?.skill).toMatchObject({ name: 'Refrigerant Handling' });
+      expect(row.matches?.skill?.level_rank).toBeGreaterThanOrEqual(3);
+      expect(row.matches?.certification).toMatchObject({
+        name: 'EPA Universal Refrigerant Handling',
+      });
+      expect(['active', 'expiring', 'no_expiry']).toContain(
+        row.matches?.certification?.validity_status,
+      );
+      expect(row.matches).not.toHaveProperty('training');
+    }
+
+    const plain = await request(app)
+      .get('/api/v1/employees?page_size=1')
+      .set('Authorization', tokens.hr);
+    expect((plain.body as List).data[0]).not.toHaveProperty('matches');
+  });
+
   it('rejects invalid filters with field details', async () => {
     const res = await request(app)
       .get('/api/v1/employees?page_size=500&sort=salary')

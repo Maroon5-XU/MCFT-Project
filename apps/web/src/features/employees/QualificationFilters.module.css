@@ -1,0 +1,59 @@
+.finder {
+  margin-bottom: 18px;
+}
+
+.bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.clear {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 6px 4px;
+  color: var(--pink-ink);
+  font-size: 13px;
+  font-weight: 600;
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+
+.clear:hover {
+  text-decoration: underline;
+}
+
+.clear svg {
+  width: 14px;
+  height: 14px;
+}
+
+/* Its own column rhythm: four per row on desktop (skill, level, certificate, status), one on phones. */
+.finder .panel {
+  grid-template-columns: repeat(auto-fill, minmax(min(240px, 100%), 1fr));
+}
+
+.panel {
+  min-width: 0;
+  margin: 12px 0 0;
+  padding: 16px;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+}
+
+.panel select:disabled {
+  color: var(--muted);
+  background: var(--surface-sunken);
+  cursor: not-allowed;
+}
+
+.note {
+  grid-column: 1 / -1;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.5;
+}

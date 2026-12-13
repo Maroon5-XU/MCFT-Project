@@ -18,6 +18,7 @@ export const IDS = {
   certType: '88888888-8888-4888-8888-888888888888',
   skillRecord: '99999999-9999-4999-8999-999999999999',
   certRecord: 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',
+  program: 'dddddddd-dddd-4ddd-8ddd-dddddddddddd',
 } as const;
 
 const meta = { created_at: '2026-12-01T00:00:00Z', updated_at: '2026-12-01T00:00:00Z', version: 1 };
@@ -217,6 +218,16 @@ export const REFERENCE_LISTS: Record<string, unknown[]> = {
       requires_expiry: true,
       validity_months: 60,
       expiry_warning_days: 60,
+    },
+  ],
+  '/training': [
+    {
+      ...reference,
+      id: IDS.program,
+      title: 'Lockout/Tagout Safety',
+      training_type_id: 'eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee',
+      provider: null,
+      description: null,
     },
   ],
 };

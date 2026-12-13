@@ -6,6 +6,7 @@ import {
   employeeUpdateSchema,
   type Employee,
   type EmployeeListQuery,
+  type EmployeeMatches,
   type EmployeeProfile,
   type EmployeeSummary,
   type PagedResponse,
@@ -85,6 +86,53 @@ function listConditions(auth: AuthContext, query: EmployeeListQuery): Expression
         and tc.compliance_status <> 'completed')`);
   }
   return sql<SqlBool>`${sql.join(parts, sql` and `)}`;
+}
+
+function hasMatchFilters(query: EmployeeListQuery): boolean {
+  return Boolean(query.skill_id || query.certification_type_id || query.training_program_id);
+}
+
+/**
+ * For qualification searches, the record behind each filter: the verified skill and level,
+ * the certificate that satisfied the status filter (latest expiry first), the completed training.
+ */
+function matchColumn(query: EmployeeListQuery) {
+  const parts: ReturnType<typeof sql>[] = [];
+  if (query.skill_id) {
+    parts.push(sql`'skill', (
+      select json_build_object('name', s.name, 'level_rank', cl.rank, 'level_name', cl.name)
+      from public.employee_skills es
+      join public.skills s on s.id = es.skill_id
+      join public.competency_levels cl on cl.id = es.competency_level_id
+      where es.employee_id = e.id and es.skill_id = ${query.skill_id}
+        and es.verification_status = 'verified'
+      limit 1)`);
+  }
+  if (query.certification_type_id) {
+    const statuses =
+      !query.cert_status || query.cert_status === 'valid'
+        ? VALID_CERT_STATUSES
+        : [query.cert_status];
+    parts.push(sql`'certification', (
+      select json_build_object('name', cs.certification_type_name, 'expires_on', cs.expires_on,
+        'validity_status', cs.validity_status)
+      from public.v_certification_status cs
+      where cs.employee_id = e.id and cs.certification_type_id = ${query.certification_type_id}
+        and cs.verification_status = 'verified' and cs.validity_status = any(${statuses}::text[])
+      order by cs.expires_on desc nulls first
+      limit 1)`);
+  }
+  if (query.training_program_id) {
+    parts.push(sql`'training', (
+      select json_build_object('title', tp.title, 'completed_on', et.completed_on)
+      from public.employee_trainings et
+      join public.training_programs tp on tp.id = et.training_program_id
+      where et.employee_id = e.id and et.training_program_id = ${query.training_program_id}
+        and et.verification_status = 'verified' and et.status = 'completed'
+      order by et.completed_on desc nulls last
+      limit 1)`);
+  }
+  return sql<EmployeeMatches>`json_build_object(${sql.join(parts, sql`, `)})`.as('matches');
 }
 
 const SORTS: Record<EmployeeListQuery['sort'], ReturnType<typeof sql>> = {
@@ -177,6 +225,7 @@ export function employeesRouter({ db }: { db: Database }): Router {
     const [rows, count] = await Promise.all([
       employeeSummaryQuery(db)
         .select(SUMMARY_COLUMNS)
+        .$if(hasMatchFilters(query), (qb) => qb.select(matchColumn(query)))
         .where(where)
         .orderBy(SORTS[query.sort])
         .orderBy('e.id')

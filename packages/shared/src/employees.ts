@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import type { ValidityStatus } from './records';
 import {
   isoDateSchema,
   optionalText,
@@ -118,6 +119,21 @@ export interface EmployeeSummary {
   employment_status: EmploymentStatus;
   /** Share of profile checks passed, 0 to 1. Null for inactive employees. */
   completeness: number | null;
+  /**
+   * In list results filtered by qualification: the record that matched each filter, so a
+   * finder can show the level held or when the certificate expires. Absent otherwise.
+   */
+  matches?: EmployeeMatches;
+}
+
+export interface EmployeeMatches {
+  skill?: { name: string; level_rank: number; level_name: string } | null;
+  certification?: {
+    name: string;
+    expires_on: string | null;
+    validity_status: ValidityStatus;
+  } | null;
+  training?: { title: string; completed_on: string | null } | null;
 }
 
 export interface PageMeta {

@@ -1,7 +1,12 @@
 import { Search, UserPlus, Users } from 'lucide-react';
 import { useState } from 'react';
 import { Link } from 'react-router';
-import { EMPLOYEE_SORTS, fullName, type EmployeeListQuery } from '@mcft/shared';
+import {
+  EMPLOYEE_SORTS,
+  fullName,
+  type EmployeeListQuery,
+  type EmployeeMatches,
+} from '@mcft/shared';
 import { hasRole, useMe } from '../../auth/authContext';
 import { buttonClass } from '../../components/ui/buttonStyles';
 import { EmptyState } from '../../components/ui/EmptyState';
@@ -13,11 +18,19 @@ import { Badge } from '../../components/ui/Badge';
 import page from '../../components/ui/Page.module.css';
 import table from '../../components/ui/Table.module.css';
 import { cx } from '../../lib/cx';
+import { formatDate } from '../../lib/format';
 import { useReference } from '../../lib/useReference';
 import { useUpdateSearchParams } from '../../lib/useUpdateSearchParams';
 import { useUrlSearchInput } from '../../lib/useUrlSearchInput';
 import { useEmployeeList } from './api';
 import { EmployeeFormDialog } from './EmployeeFormDialog';
+import { ValidityBadge } from '../records/badges';
+import { QualificationFilters } from './QualificationFilters';
+import {
+  countQualifications,
+  readQualifications,
+  type QualificationValues,
+} from './qualifications';
 
 const PAGE_SIZE = 25;
 const STATUSES = ['active', 'inactive', 'all'] as const;
@@ -54,11 +67,22 @@ export function EmployeesPage() {
   const positions = useReference('positions');
   const locations = useReference('locations');
 
+  const qualifications = readQualifications(params);
+
   const list = useEmployeeList({
     q: query.q || undefined,
     department_id: query.department_id || undefined,
     position_id: query.position_id || undefined,
     location_id: query.location_id || undefined,
+    skill_id: qualifications.skill_id || undefined,
+    min_level:
+      qualifications.skill_id && qualifications.min_level
+        ? Number(qualifications.min_level)
+        : undefined,
+    certification_type_id: qualifications.certification_type_id || undefined,
+    cert_status: (qualifications.cert_status || undefined) as EmployeeListQuery['cert_status'],
+    training_program_id: qualifications.training_program_id || undefined,
+    missing_training_id: qualifications.missing_training_id || undefined,
     status: query.status,
     sort: query.sort,
     page: query.page,
@@ -70,7 +94,16 @@ export function EmployeesPage() {
     query.department_id ||
     query.position_id ||
     query.location_id ||
-    query.status !== 'active';
+    query.status !== 'active' ||
+    countQualifications(qualifications) > 0;
+
+  // A qualification search shows what matched instead of the profile score.
+  const matchColumns = {
+    skill: Boolean(qualifications.skill_id),
+    certification: Boolean(qualifications.certification_type_id),
+    training: Boolean(qualifications.training_program_id),
+  };
+  const finding = matchColumns.skill || matchColumns.certification || matchColumns.training;
 
   let body;
   if (list.isPending) {
@@ -97,7 +130,9 @@ export function EmployeesPage() {
         title={filtered ? 'No employees match these filters' : 'No employees yet'}
         description={
           filtered
-            ? 'Try a shorter search or clear a filter.'
+            ? countQualifications(qualifications) > 0
+              ? 'Nobody in view has all of these verified qualifications. Try a lower level, another location or fewer filters.'
+              : 'Try a shorter search or clear a filter.'
             : 'Add employees to start recording their skills, certifications and training.'
         }
         action={
@@ -157,7 +192,10 @@ export function EmployeesPage() {
                 />
                 <th scope="col">Position</th>
                 <th scope="col">Location</th>
-                <th scope="col">Profile</th>
+                {matchColumns.skill && <th scope="col">Skill level</th>}
+                {matchColumns.certification && <th scope="col">Certificate</th>}
+                {matchColumns.training && <th scope="col">Training completed</th>}
+                {!finding && <th scope="col">Profile</th>}
                 <th scope="col">Status</th>
               </tr>
             </thead>
@@ -174,9 +212,24 @@ export function EmployeesPage() {
                   <td>{employee.department.name}</td>
                   <td>{employee.position.title}</td>
                   <td>{employee.location?.name ?? <span className={page.muted}>Not set</span>}</td>
-                  <td>
-                    <ScoreMeter value={employee.completeness} />
-                  </td>
+                  {matchColumns.skill && <SkillMatchCell match={employee.matches?.skill} />}
+                  {matchColumns.certification && (
+                    <CertificationMatchCell match={employee.matches?.certification} />
+                  )}
+                  {matchColumns.training && (
+                    <td>
+                      {employee.matches?.training?.completed_on ? (
+                        formatDate(employee.matches.training.completed_on)
+                      ) : (
+                        <span className={page.muted}>Date not recorded</span>
+                      )}
+                    </td>
+                  )}
+                  {!finding && (
+                    <td>
+                      <ScoreMeter value={employee.completeness} />
+                    </td>
+                  )}
                   <td>
                     <Badge tone={employee.employment_status === 'active' ? 'green' : 'grey'}>
                       {employee.employment_status === 'active' ? 'Active' : 'Inactive'}
@@ -207,7 +260,8 @@ export function EmployeesPage() {
           </h2>
           <p className={page.description}>
             Search by name, employee number or email, and narrow by department, position or
-            location. Open a profile to see verified skills, certifications and training.
+            location. Use Find by qualification to see who holds a verified skill, a valid
+            certificate or completed training.
           </p>
         </div>
         {canCreate && (
@@ -296,6 +350,11 @@ export function EmployeesPage() {
         </label>
       </div>
 
+      <QualificationFilters
+        values={qualifications}
+        onChange={(changes: Partial<QualificationValues>) => update(changes)}
+      />
+
       {body}
 
       {creating && (
@@ -307,5 +366,27 @@ export function EmployeesPage() {
         />
       )}
     </section>
+  );
+}
+
+function SkillMatchCell({ match }: { match: EmployeeMatches['skill'] }) {
+  if (!match) return <td className={page.muted}>Not recorded</td>;
+  return (
+    <td>
+      Level {match.level_rank}
+      <span className={page.cellSub}>{match.level_name}</span>
+    </td>
+  );
+}
+
+function CertificationMatchCell({ match }: { match: EmployeeMatches['certification'] }) {
+  if (!match) return <td className={page.muted}>Not recorded</td>;
+  return (
+    <td>
+      <ValidityBadge status={match.validity_status} />
+      <span className={page.cellSub}>
+        {match.expires_on ? `Expires ${formatDate(match.expires_on)}` : 'No expiry date'}
+      </span>
+    </td>
   );
 }

@@ -2,7 +2,8 @@ import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it } from 'vitest';
 import type { EmployeeSummary } from '@mcft/shared';
-import { referenceHandler, sampleSummary } from '../../test/fixtures';
+import { IDS, referenceHandler, sampleSummary } from '../../test/fixtures';
+import { formatDate } from '../../lib/format';
 import { renderRoute } from '../../test/renderRoute';
 
 function page(data: EmployeeSummary[], total = data.length) {
@@ -100,5 +101,101 @@ describe('employee directory', () => {
     await waitFor(() =>
       expect(screen.getByRole('searchbox', { name: 'Search' })).toHaveValue('maria'),
     );
+  });
+
+  it('finds people by verified skill level and valid certificate, showing what matched', async () => {
+    const match = sampleSummary({
+      matches: {
+        skill: { name: 'Refrigeration repair', level_rank: 4, level_name: 'Advanced' },
+        certification: {
+          name: 'TESDA NC II',
+          expires_on: '2027-03-31',
+          validity_status: 'expiring',
+        },
+      },
+    });
+    const { handler, requests } = employeesApi([match]);
+    const { router } = await renderRoute('/employees', { role: 'hr', api: handler });
+    await screen.findByRole('table');
+
+    const toggle = screen.getByRole('button', { name: 'Find by qualification' });
+    expect(toggle).toHaveAttribute('aria-expanded', 'false');
+    await userEvent.click(toggle);
+    expect(toggle).toHaveAttribute('aria-expanded', 'true');
+
+    const level = screen.getByRole('combobox', { name: 'Minimum level' });
+    expect(level).toBeDisabled();
+    await userEvent.selectOptions(
+      screen.getByRole('combobox', { name: 'Skill' }),
+      'Refrigeration repair',
+    );
+    expect(level).toBeEnabled();
+    await userEvent.selectOptions(level, '3 · Proficient or higher');
+    await userEvent.selectOptions(
+      screen.getByRole('combobox', { name: 'Certification' }),
+      'TESDA NC II',
+    );
+    expect(screen.getByRole('combobox', { name: 'Certificate status' })).toHaveDisplayValue(
+      'Valid',
+    );
+
+    await waitFor(() =>
+      expect(router.state.location.search).toBe(
+        `?skill_id=${IDS.skill}&min_level=3&certification_type_id=${IDS.certType}`,
+      ),
+    );
+    await waitFor(() =>
+      expect(requests.at(-1)).toContain(
+        `skill_id=${IDS.skill}&min_level=3&certification_type_id=${IDS.certType}`,
+      ),
+    );
+
+    const table = await screen.findByRole('table');
+    expect(within(table).getByRole('columnheader', { name: 'Skill level' })).toBeInTheDocument();
+    expect(within(table).getByRole('columnheader', { name: 'Certificate' })).toBeInTheDocument();
+    expect(within(table).queryByRole('columnheader', { name: 'Profile' })).not.toBeInTheDocument();
+    expect(within(table).getByText('Level 4')).toBeInTheDocument();
+    expect(within(table).getByText('Expiring')).toBeInTheDocument();
+    expect(within(table).getByText(`Expires ${formatDate('2027-03-31')}`)).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /find by qualification 2 active/i })).toBeVisible();
+  });
+
+  it('opens the finder from a shared link and clears only the qualifications', async () => {
+    const { handler, requests } = employeesApi();
+    const { router } = await renderRoute(
+      `/employees?q=tol&missing_training_id=${IDS.program}&cert_status=expired`,
+      { role: 'hr', api: handler },
+    );
+    await screen.findByRole('table');
+
+    expect(screen.getByRole('button', { name: /find by qualification/i })).toHaveAttribute(
+      'aria-expanded',
+      'true',
+    );
+    expect(screen.getByRole('combobox', { name: 'Missing required training' })).toHaveDisplayValue(
+      'Lockout/Tagout Safety',
+    );
+    expect(screen.getByRole('combobox', { name: 'Certificate status' })).toHaveDisplayValue(
+      'Expired',
+    );
+    expect(requests.at(-1)).toContain('cert_status=expired');
+    // No match columns for "missing" or status-only searches: there is no record to show.
+    expect(screen.getByRole('columnheader', { name: 'Profile' })).toBeInTheDocument();
+
+    await userEvent.click(screen.getByRole('button', { name: 'Clear qualifications' }));
+    await waitFor(() => expect(router.state.location.search).toBe('?q=tol'));
+  });
+
+  it('explains an empty qualification search', async () => {
+    const { handler } = employeesApi([]);
+    await renderRoute(`/employees?skill_id=${IDS.skill}&min_level=5`, {
+      role: 'hr',
+      api: handler,
+    });
+
+    expect(await screen.findByText('No employees match these filters')).toBeInTheDocument();
+    expect(
+      screen.getByText(/nobody in view has all of these verified qualifications/i),
+    ).toBeVisible();
   });
 });
