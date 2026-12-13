@@ -1,4 +1,4 @@
-import type { Session } from '@supabase/supabase-js';
+import type { Session } from '@supabase/auth-js';
 import { createContext, useContext } from 'react';
 import type { AppRole, Me } from '@mcft/shared';
 import type { ApiClient } from '../lib/apiClient';

@@ -1,7 +1,8 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { render, screen } from '@testing-library/react';
+import { render, screen, waitFor } from '@testing-library/react';
 import { createMemoryRouter, RouterProvider } from 'react-router';
 import type { AppRole, Me } from '@mcft/shared';
+import { expect } from 'vitest';
 import { AuthProvider } from '../auth/AuthProvider';
 import { routes } from '../routes';
 import { createFakeAuthClient, fakeMe, fakeSession } from './fakeAuth';
@@ -44,9 +45,15 @@ export function renderRouteNow(path: string, options: RenderRouteOptions = {}) {
   return { router, authClient, fetchMock, queryClient, ...utils };
 }
 
-/** Like renderRouteNow, but waits until a page (the app shell or sign-in) has rendered. */
+/**
+ * Like renderRouteNow, but waits until a page (the app shell or sign-in) has rendered and its
+ * code has loaded: pages are split out and load on first visit.
+ */
 export async function renderRoute(path: string, options: RenderRouteOptions = {}) {
   const result = renderRouteNow(path, options);
   await screen.findByRole('main');
+  await waitFor(() =>
+    expect(screen.queryByRole('status', { name: 'Loading page' })).not.toBeInTheDocument(),
+  );
   return result;
 }

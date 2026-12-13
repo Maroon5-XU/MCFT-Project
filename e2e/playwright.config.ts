@@ -20,6 +20,9 @@ const env = {
   DEMO_USER_PASSWORD: 'demo-password',
   DATABASE_URL: `postgres://mcft_api:mcft_api_local@localhost:54322/${DATABASE}`,
   LOCAL_DB_NAME: DATABASE,
+  // One test user browses every screen in quick succession; real limits would refuse that.
+  RATE_LIMIT_PER_IP: '50000',
+  RATE_LIMIT_PER_USER: '50000',
 };
 
 export default defineConfig({

@@ -13,10 +13,10 @@ import { formatCount } from './format';
 
 /** Status fills, in bar order. Checked together for colour-blind separation. */
 const FILLS: Record<ValidityStatus, Pick<Segment, 'color' | 'ink'>> = {
-  active: { color: 'var(--green)', ink: 'light' },
+  active: { color: 'var(--green)', ink: 'dark' },
   expiring: { color: 'var(--amber)', ink: 'dark' },
   expired: { color: 'var(--red)', ink: 'light' },
-  no_expiry: { color: 'var(--chart-blue)', ink: 'light' },
+  no_expiry: { color: 'var(--chart-blue)', ink: 'dark' },
 };
 
 export function CertificationPanel({ report }: { report: DashboardReport }) {

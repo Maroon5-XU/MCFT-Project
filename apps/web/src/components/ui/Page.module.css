@@ -170,7 +170,8 @@
 }
 
 .tab[aria-pressed='true'] .tabCount {
-  background: rgb(255 255 255 / 22%);
+  /* Darkens the pink behind the white figure (white on light pink was 3.9:1). */
+  background: rgb(0 0 0 / 25%);
 }
 
 /* Inline meter for 0 to 1 scores */

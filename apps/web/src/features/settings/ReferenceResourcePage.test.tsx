@@ -2,7 +2,7 @@ import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it } from 'vitest';
 import { apiError } from '../../test/fakeApi';
-import { renderRoute } from '../../test/renderRoute';
+import { renderRoute, renderRouteNow } from '../../test/renderRoute';
 
 const OPS = {
   id: '11111111-1111-4111-8111-111111111111',
@@ -26,11 +26,11 @@ function list(rows: unknown[]) {
 
 describe('reference list screen', () => {
   it('shows a loading state, then the rows', async () => {
-    await renderRoute('/settings/departments', {
+    renderRouteNow('/settings/departments', {
       api: (req) => (req.path === '/departments' ? list([OPS, TECH]) : undefined),
     });
 
-    expect(screen.getByRole('status', { name: 'Loading departments' })).toBeInTheDocument();
+    expect(await screen.findByRole('status', { name: 'Loading departments' })).toBeInTheDocument();
     const table = await screen.findByRole('table');
     expect(within(table).getAllByRole('row')).toHaveLength(3);
     expect(screen.getByRole('heading', { name: 'Departments (2)' })).toBeInTheDocument();

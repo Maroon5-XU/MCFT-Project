@@ -1,4 +1,4 @@
-import { isAuthError } from '@supabase/supabase-js';
+import { isAuthError } from '@supabase/auth-js';
 
 /** Turns a Supabase sign-in failure into a message a user can act on. */
 export function signInErrorMessage(error: unknown): string {

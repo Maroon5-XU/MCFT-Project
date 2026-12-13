@@ -1,5 +1,5 @@
-import type { AuthChangeEvent, Session } from '@supabase/supabase-js';
-import { AuthError } from '@supabase/supabase-js';
+import type { AuthChangeEvent, Session } from '@supabase/auth-js';
+import { AuthError } from '@supabase/auth-js';
 import { vi } from 'vitest';
 import type { AppRole, Me } from '@mcft/shared';
 import type { AuthClient } from '../auth/authClient';

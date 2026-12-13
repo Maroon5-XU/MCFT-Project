@@ -1,4 +1,6 @@
+import { Suspense } from 'react';
 import { Outlet, useMatches } from 'react-router';
+import table from '../ui/Table.module.css';
 import { isPageHandle, type PageHandle } from '../../lib/pageHandle';
 import styles from './AppShell.module.css';
 import { Sidebar } from './Sidebar';
@@ -29,9 +31,22 @@ export function AppShell() {
       <div className={styles.main}>
         <Topbar title={page.title} subtitle={page.subtitle} />
         <main id="main" tabIndex={-1} className={styles.content}>
-          <Outlet />
+          {/* Pages load on first visit; the header and navigation stay put meanwhile. */}
+          <Suspense fallback={<PageLoading />}>
+            <Outlet />
+          </Suspense>
         </main>
       </div>
     </>
+  );
+}
+
+function PageLoading() {
+  return (
+    <div className={table.skeleton} role="status" aria-label="Loading page">
+      {Array.from({ length: 6 }, (_, index) => (
+        <span key={index} className={table.skeletonRow} />
+      ))}
+    </div>
   );
 }

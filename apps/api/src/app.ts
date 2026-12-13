@@ -1,9 +1,10 @@
 import cors from 'cors';
-import express, { Router, type Express } from 'express';
+import express, { Router, type Express, type Request, type Response } from 'express';
 import { rateLimit } from 'express-rate-limit';
 import helmet from 'helmet';
 import type { Logger } from 'pino';
 import { pinoHttp } from 'pino-http';
+import { getAuth } from './auth/context';
 import { authenticate } from './auth/middleware';
 import type { TokenVerifier } from './auth/tokens';
 import type { Config } from './config';
@@ -34,6 +35,25 @@ export interface AppDeps {
   storage: EvidenceStorage | null;
 }
 
+/** Fixed one-minute window; refusals use the standard error shape. */
+function limiter(options: {
+  limit: number;
+  identifier: string;
+  keyGenerator?: (req: Request, res: Response) => string;
+}) {
+  return rateLimit({
+    windowMs: 60_000,
+    limit: options.limit,
+    identifier: options.identifier,
+    standardHeaders: 'draft-8',
+    legacyHeaders: false,
+    ...(options.keyGenerator ? { keyGenerator: options.keyGenerator } : {}),
+    handler: (_req, _res, next) => {
+      next(new AppError('RATE_LIMITED', 'Too many requests. Wait a minute and try again.'));
+    },
+  });
+}
+
 export function createApp({ config, logger, db, verifyToken, storage }: AppDeps): Express {
   const app = express();
 
@@ -60,17 +80,8 @@ export function createApp({ config, logger, db, verifyToken, storage }: AppDeps)
       maxAge: 600,
     }),
   );
-  app.use(
-    rateLimit({
-      windowMs: 60_000,
-      limit: 300,
-      standardHeaders: 'draft-8',
-      legacyHeaders: false,
-      handler: (_req, _res, next) => {
-        next(new AppError('RATE_LIMITED', 'Too many requests. Wait a minute and try again.'));
-      },
-    }),
-  );
+  // Per address first (flood protection), then per user once the token is verified below.
+  app.use(limiter({ limit: config.RATE_LIMIT_PER_IP, identifier: 'ip' }));
   app.use(express.json({ limit: JSON_BODY_LIMIT }));
 
   app.use(API_PREFIX, healthRouter());
@@ -78,6 +89,13 @@ export function createApp({ config, logger, db, verifyToken, storage }: AppDeps)
   // Everything below requires a signed-in user with an active account.
   const protectedApi = Router();
   protectedApi.use(authenticate({ db, verifyToken, logger }));
+  protectedApi.use(
+    limiter({
+      limit: config.RATE_LIMIT_PER_USER,
+      identifier: 'user',
+      keyGenerator: (_req, res) => getAuth(res).userId,
+    }),
+  );
   protectedApi.use((_req, res, next) => {
     // Responses hold personal data: never let a shared cache keep them.
     res.set('Cache-Control', 'no-store');

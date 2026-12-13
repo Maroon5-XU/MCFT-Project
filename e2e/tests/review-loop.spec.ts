@@ -1,5 +1,5 @@
-import { expect, test, type Page } from '@playwright/test';
-import { signIn } from './helpers';
+import type { Page } from '@playwright/test';
+import { expect, test } from './helpers';
 
 /*
  * Phase 4 acceptance: an employee submits a skill, their manager asks for changes, the
@@ -23,9 +23,9 @@ async function openReview(page: Page, skill: string) {
   return page.getByRole('dialog', { name: 'Review skill' });
 }
 
-test('submit, request changes, resubmit, approve', async ({ browser }) => {
-  const employee = await signIn(browser, EMPLOYEE.email);
-  const manager = await signIn(browser, MANAGER.email);
+test('submit, request changes, resubmit, approve', async ({ signIn }) => {
+  const employee = await signIn(EMPLOYEE.email);
+  const manager = await signIn(MANAGER.email);
 
   // 1. The employee submits a skill they do not have yet.
   await employee.goto('/profile');
@@ -84,8 +84,8 @@ test('submit, request changes, resubmit, approve', async ({ browser }) => {
   await expect(skillRow(employee, skill)).toContainText('Verified');
 });
 
-test('a manager never sees their own submissions in the queue', async ({ browser }) => {
-  const manager = await signIn(browser, MANAGER.email);
+test('a manager never sees their own submissions in the queue', async ({ signIn }) => {
+  const manager = await signIn(MANAGER.email);
   await manager.goto('/profile');
   await manager.getByRole('button', { name: 'Add a skill' }).click();
   const dialog = manager.getByRole('dialog', { name: 'Add a skill' });

@@ -1,7 +1,16 @@
 import request from 'supertest';
 import { afterAll, describe, expect, it } from 'vitest';
 import { apiErrorBodySchema, healthResponseSchema } from '@mcft/shared';
-import { ALLOWED_ORIGIN, createTestContext } from './helpers';
+import { createApp } from '../src/app';
+import { createDb } from '../src/db';
+import {
+  ALLOWED_ORIGIN,
+  bearerFor,
+  createTestContext,
+  testConfig,
+  testLogger,
+  testVerifyToken,
+} from './helpers';
 
 const { app, db } = createTestContext();
 afterAll(() => db.destroy());
@@ -90,5 +99,38 @@ describe('database connection loss', () => {
     const again = await sql<{ ok: number }>`select 1 as ok`.execute(local);
     expect(again.rows[0]?.ok).toBe(1);
     await local.destroy();
+  });
+});
+
+describe('rate limiting', () => {
+  it('limits each signed-in user separately, with the standard error shape', async () => {
+    const config = testConfig({ RATE_LIMIT_PER_USER: '10', RATE_LIMIT_PER_IP: '1000' });
+    const limitedDb = createDb(config.DATABASE_URL, 2, testLogger);
+    const limited = createApp({
+      config,
+      logger: testLogger,
+      db: limitedDb,
+      verifyToken: testVerifyToken,
+      storage: null,
+    });
+    try {
+      const hr = await bearerFor('hr');
+      const manager = await bearerFor('manager');
+      for (let i = 0; i < 10; i += 1) {
+        expect((await request(limited).get('/api/v1/me').set('Authorization', hr)).status).toBe(
+          200,
+        );
+      }
+      const refused = await request(limited).get('/api/v1/me').set('Authorization', hr);
+      expect(refused.status).toBe(429);
+      expect((refused.body as { error: { code: string } }).error.code).toBe('RATE_LIMITED');
+
+      // Another person behind the same address (an office network) is unaffected.
+      expect((await request(limited).get('/api/v1/me').set('Authorization', manager)).status).toBe(
+        200,
+      );
+    } finally {
+      await limitedDb.destroy();
+    }
   });
 });

@@ -3,18 +3,20 @@ import type { RouteObject } from 'react-router';
 import { RequireAuth } from './auth/RequireAuth';
 import { RequireRole } from './auth/RequireRole';
 import { AppShell } from './components/layout/AppShell';
-import { CertificationsPage } from './features/certifications/CertificationsPage';
 import { DashboardPage } from './features/dashboard/DashboardPage';
-import { EmployeeProfilePage } from './features/employees/EmployeeProfilePage';
-import { EmployeesPage } from './features/employees/EmployeesPage';
-import { MyProfilePage } from './features/employees/MyProfilePage';
-import { ProfileCompletenessPage } from './features/reports/ProfileCompletenessPage';
-import { SkillsMatrixPage } from './features/reports/SkillsMatrixPage';
-import { ProgramCompliancePage } from './features/training/ProgramCompliancePage';
-import { TrainingPage } from './features/training/TrainingPage';
-import { VerificationsPage } from './features/verifications/VerificationsPage';
-import { ReferenceResourcePage } from './features/settings/ReferenceResourcePage';
-import { SettingsIndexPage } from './features/settings/SettingsIndexPage';
+import {
+  CertificationsPage,
+  EmployeeProfilePage,
+  EmployeesPage,
+  MyProfilePage,
+  ProfileCompletenessPage,
+  ProgramCompliancePage,
+  ReferenceResourcePage,
+  SettingsIndexPage,
+  SkillsMatrixPage,
+  TrainingPage,
+  VerificationsPage,
+} from './lazyPages';
 import type { PageHandle } from './lib/pageHandle';
 import { DASHBOARD_NAV, PROFILE_NAV, SECTION_NAV, SETTINGS_NAV, type NavItem } from './navigation';
 import { ComingSoonPage } from './pages/ComingSoonPage';

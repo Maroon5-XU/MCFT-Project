@@ -5,8 +5,8 @@ import type { Segment } from '../../components/ui/SegmentedBar';
 
 /** Bar order and fills: the same status set as certification monitoring, checked for CVD. */
 const FILLS = {
-  completed: { color: 'var(--green)', ink: 'light' },
-  in_progress: { color: 'var(--chart-blue)', ink: 'light' },
+  completed: { color: 'var(--green)', ink: 'dark' },
+  in_progress: { color: 'var(--chart-blue)', ink: 'dark' },
   pending_verification: { color: 'var(--amber)', ink: 'dark' },
   missing: { color: 'var(--red)', ink: 'light' },
 } as const satisfies Record<keyof ComplianceCounts, Pick<Segment, 'color' | 'ink'>>;

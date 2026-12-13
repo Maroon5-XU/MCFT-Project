@@ -1,8 +1,27 @@
 import react from '@vitejs/plugin-react';
-import { defineConfig } from 'vite';
+import { defineConfig, type Plugin } from 'vite';
+
+/**
+ * Vite applies NODE_ENV=development from .env files even to `vite build`, which ships React's
+ * development build (twice the size, much slower). Stop the build with the fix instead.
+ */
+function requireProductionBuild(): Plugin {
+  return {
+    name: 'mcft:require-production-build',
+    apply: 'build',
+    configResolved(config) {
+      if (!config.isProduction) {
+        throw new Error(
+          'This build would use React development builds because NODE_ENV=development is set ' +
+            '(usually in the repository .env). Remove NODE_ENV from .env and build again.',
+        );
+      }
+    },
+  };
+}
 
 export default defineConfig({
-  plugins: [react()],
+  plugins: [react(), requireProductionBuild()],
   // One .env at the repository root serves the API and the web app; only VITE_ values reach the bundle.
   envDir: '../..',
   server: {
@@ -14,5 +33,20 @@ export default defineConfig({
   },
   build: {
     sourcemap: true,
+    rolldownOptions: {
+      output: {
+        // Libraries change far less often than app code: separate chunks stay cached across
+        // releases, and no single file is large.
+        codeSplitting: {
+          groups: [
+            { name: 'react', test: /[\\/]node_modules[\\/](?:react|react-dom|scheduler)[\\/]/ },
+            { name: 'router', test: /[\\/]node_modules[\\/]react-router[\\/]/ },
+            { name: 'auth', test: /[\\/]node_modules[\\/]@supabase[\\/]/ },
+            { name: 'zod', test: /[\\/]node_modules[\\/]zod[\\/]/ },
+            { name: 'vendor', test: /[\\/]node_modules[\\/]/ },
+          ],
+        },
+      },
+    },
   },
 });

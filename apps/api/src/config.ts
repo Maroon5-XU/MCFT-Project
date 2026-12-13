@@ -16,6 +16,13 @@ const envSchema = z.object({
     )
     .pipe(z.array(z.url()).min(1, 'CORS_ORIGINS needs at least one origin')),
   LOG_LEVEL: z.enum(LOG_LEVELS).default('info'),
+  /**
+   * Requests a minute from one IP address. Generous because a whole office shares one public
+   * address; it only stops floods. Signed-in users also get a per-user limit.
+   */
+  RATE_LIMIT_PER_IP: z.coerce.number().int().min(10).max(100_000).default(1200),
+  /** Requests a minute for one signed-in user. */
+  RATE_LIMIT_PER_USER: z.coerce.number().int().min(10).max(100_000).default(300),
   /** Connection string for the mcft_api role (never the postgres superuser in production). */
   DATABASE_URL: z
     .string()

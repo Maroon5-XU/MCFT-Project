@@ -27,7 +27,7 @@
 
   /* Chart fills (checked for colour-blind separation as one set: green, amber, red, chart-blue) */
   --chart-blue: #4a7fc8;
-  --chart-label-dark: #0b0b0b; /* label colour on amber fills */
+  --chart-label-dark: #0b0b0b; /* labels on amber (6.9:1), green (4.5:1) and chart-blue (4.8:1) fills */
 
   /* Neutrals */
   --ink: #101010;

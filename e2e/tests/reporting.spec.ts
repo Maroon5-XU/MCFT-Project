@@ -1,5 +1,4 @@
-import { expect, test } from '@playwright/test';
-import { signIn } from './helpers';
+import { expect, test } from './helpers';
 
 /*
  * Phase 5 acceptance: the finder answers "who has refrigerant handling at level 3 or above
@@ -9,9 +8,9 @@ import { signIn } from './helpers';
 const HR = 'maricel.gatchalian@example.com';
 
 test('finds qualified employees by skill level, valid certificate and location', async ({
-  browser,
+  signIn,
 }) => {
-  const page = await signIn(browser, HR);
+  const page = await signIn(HR);
   await page.goto('/employees');
 
   await page.getByRole('button', { name: 'Find by qualification' }).click();
@@ -57,8 +56,8 @@ test('finds qualified employees by skill level, valid certificate and location',
   await expect(page.getByRole('table').locator('tbody tr')).toHaveCount(count);
 });
 
-test('the skills matrix links a skill to everyone who holds it', async ({ browser }) => {
-  const page = await signIn(browser, HR);
+test('the skills matrix links a skill to everyone who holds it', async ({ signIn }) => {
+  const page = await signIn(HR);
   await page.goto('/skills-matrix');
   const matrix = page.getByRole('table');
   await expect(matrix.getByRole('columnheader', { name: 'Refrigeration' })).toBeVisible();
@@ -69,8 +68,8 @@ test('the skills matrix links a skill to everyone who holds it', async ({ browse
   await expect(page.getByRole('columnheader', { name: 'Skill level' })).toBeVisible();
 });
 
-test('training compliance lists who still needs a required program', async ({ browser }) => {
-  const page = await signIn(browser, HR);
+test('training compliance lists who still needs a required program', async ({ signIn }) => {
+  const page = await signIn(HR);
   await page.goto('/training');
   await page.getByRole('link', { name: 'View people for Lockout/Tagout Safety' }).click();
 
