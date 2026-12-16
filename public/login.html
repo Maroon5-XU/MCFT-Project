@@ -5,280 +5,570 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Login | MCFT</title>
-    <link rel="stylesheet" href="css/styles.css" />
-    <link rel="stylesheet" href="css/auth.css" />
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet"
+        href="https://fonts.googleapis.com/css2?family=Boldonse&family=Inter:wght@400;500;600;700;800&display=swap">
+
+    <link rel="stylesheet" href="css/styles.css">
+    <link rel="stylesheet" href="css/auth.css">
+
     <style>
+        :root {
+            --brand-gradient: linear-gradient(90deg, #e21b87, #8fb8f1);
+            --ease: cubic-bezier(.77, 0, .18, 1);
+        }
 
-        
-.main-container {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    min-height: 100vh;
-}
+        /* ---------- General ---------- */
 
-/* LEFT SIDE */
-.welcome-message {
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    align-items: flex-start;
-    background: linear-gradient(145deg, var(--pink-pale), var(--blue-soft));
-    padding: 0 3vw;
-}
+        * {
+            box-sizing: border-box;
+        }
 
-.brand-copy {
-    width: 100%;
-    max-width: 650px;
-}
+        html,
+        body {
+            margin: 0;
+            width: 100%;
+            min-height: 100%;
+        }
 
-.welcome-message h1 {
-    color: var(--pink);
-    font-size: clamp(3rem, 5.5vw, 7rem);
-    font-weight: 800;
-    margin-bottom: 4px;
-    letter-spacing: -0.05em;
-    line-height: 1;
-    overflow-wrap: break-word;
-}
+        body {
+            overflow-x: hidden;
+            font-family: 'Inter', sans-serif;
+        }
 
-.welcome-message p {
-    font-size: clamp(1rem, 1.5vw, 1.5rem);
-    color: var(--muted);
-    margin: 0;
-}
+        /* ---------- Main container ---------- */
 
-.brand-mark {
-    width: 100px;
-    max-width: 25%;
-    height: auto;
-    margin: 0 0 12px;
-}
+        .main-container {
+            position: relative;
+            display: grid;
+            grid-template-columns: 1.15fr 0.85fr;
+            width: 100%;
+            height: 100vh;
+            height: 100dvh;
+            min-height: 0;
+            overflow: hidden;
+            background: linear-gradient(135deg, var(--pink-pale), var(--blue-soft));
+            transition: grid-template-columns 0.9s var(--ease);
+        }
 
-/* RIGHT SIDE */
-.login-wrap {
-    min-height: 100vh;
-    display: grid;
-    place-items: center;
-    padding: 32px;
-}
+        /* ---------- Hero section initial state ---------- */
 
-.login-card {
-    background: var(--surface);
-    padding: 32px;
-    border-radius: var(--radius);
-    box-shadow: var(--shadow);
-    width: 100%;
-    max-width: 420px;
-    display: flex;
-    flex-direction: column;
-    gap: 12px;
-    box-sizing: border-box;
-}
+        .welcome-message {
+            grid-column: 1;
+            grid-row: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: flex-start;
+            min-width: 0;
+            min-height: 0;
+            padding: clamp(24px, 5vh, 60px) clamp(24px, 4vw, 64px) clamp(24px, 5vh, 60px) clamp(32px, 6vw, 96px);
+            position: relative;
+            z-index: 2;
+            transition: all 0.9s var(--ease);
+        }
 
-.login-card input {
-    width: 100%;
-    box-sizing: border-box;
-    padding: 12px 14px;
-    border: 1px solid var(--line);
-    border-radius: 12px;
-    font: inherit;
-}
+        .brand-copy {
+            width: 100%;
+            flex-shrink: 0;
+            position: relative;
+            z-index: 2;
+            transition: all 0.9s var(--ease);
+        }
 
-.login-card button {
-    padding: 12px;
-    border: 0;
-    border-radius: 12px;
-    cursor: pointer;
-    font: inherit;
-    color: #fff;
-    background: linear-gradient(90deg, #e21b87, #8fb8f1);
-    transition: opacity 0.2s ease, transform 0.2s ease;
-}
+        .brand-mark {
+            display: block;
+            width: clamp(65px, 7vw, 105px);
+            max-height: 12vh;
+            object-fit: contain;
+            margin-bottom: clamp(12px, 2.5vh, 26px);
+            transition: all 0.9s ease;
+        }
 
-.login-card button:hover {
-    opacity: 0.9;
-    transform: translateY(-1px);
-}
+        /* Initial heading */
 
-.login-card a {
-    color: var(--muted);
-    font-size: 12px;
-    text-align: left;
-}
+        .welcome-message h1 {
+            font-family: "Boldonse", system-ui;
+            color: var(--pink);
+            font-size: clamp(3rem, 6vw, 6.5rem);
+            font-weight: 800;
+            margin: 0 0 clamp(10px, 2vh, 18px);
+            letter-spacing: -0.03em;
+            line-height: 1.25;
+            overflow-wrap: break-word;
+            transition:
+                font-size 0.9s var(--ease),
+                line-height 0.9s ease;
+        }
 
-.welcome-text {
-    display: flex;
-    flex-direction: column;
-    margin-bottom: 12px;
-    gap: 4px;
-    text-align: left;
-}
+        .welcome-message p {
+            font-size: clamp(0.9rem, 1.2vw, 1.2rem);
+            color: var(--muted);
+            margin: 0;
+            transition: all 0.9s ease;
+        }
 
-.welcome-text h2 {
-    font-size: 25px;
-    font-weight: 800;
-    margin: 0;
-}
+        /* ---------- Login button ---------- */
 
-.welcome-text p {
-    color: var(--muted);
-    font-size: 14px;
-    margin: 0;
-}
+        .hero-login-btn {
+            margin-top: clamp(20px, 3vh, 36px);
+            padding: 14px 42px;
+            border: none;
+            border-radius: 12px;
+            color: #fff;
+            background: var(--brand-gradient);
+            font-family: inherit;
+            font-size: 16px;
+            font-weight: 700;
+            cursor: pointer;
+            box-shadow: var(--shadow);
+            transition:
+                transform 0.25s ease,
+                opacity 0.25s ease;
+        }
 
-.field-label {
-    font-size: 12px;
-    color: var(--muted);
-    margin: 0;
-}
+        .hero-login-btn:hover {
+            transform: translateY(-3px);
+            opacity: 0.9;
+        }
 
-.email-field,
-.password-field {
-    display: flex;
-    flex-direction: column;
-    gap: 4px;
-}
+        .hero-login-btn:active {
+            transform: scale(0.97);
+        }
 
-#login-error {
-    color: #dc2626;
-    font-size: 12px;
-    min-height: 16px;
-    margin: 0;
-}
+        /* ---------- Mascot gif initial state ---------- */
 
-/* TABLETS */
-@media (max-width: 1024px) {
-    .main-container {
-        grid-template-columns: 0.9fr 1.1fr;
-    }
+        .gif {
+            position: absolute;
+            width: auto;
+            height: min(80vh, 720px);
+            max-height: 100%;
+            max-width: 48vw;
+            bottom: 4%;
+            right: 10vw;
+            transform: translateX(0);
+            z-index: 1;
+            pointer-events: none;
+            object-fit: contain;
+            object-position: bottom right;
+            transition: all 0.9s var(--ease);
+        }
 
-    .welcome-message {
-        padding: 0 5%;
-    }
+        /* ---------- Login section hidden initially ---------- */
 
-    .welcome-message h1 {
-        font-size: clamp(2.8rem, 5vw, 4.5rem);
-    }
+        .login-wrap {
+            grid-column: 2;
+            grid-row: 1;
+            min-height: 0;
+            display: grid;
+            place-items: center;
+            padding: 32px;
+            position: relative;
+            overflow: hidden;
+            background: transparent;
+            opacity: 0;
+            visibility: hidden;
+            transform: translateX(100%);
+            z-index: 3;
+            transition:
+                transform 0.9s var(--ease),
+                opacity 0.5s ease,
+                visibility 0.9s;
+        }
 
-    .login-wrap {
-        padding: 24px;
-    }
+        /* ---------- Login card ---------- */
 
-    .login-card {
-        padding: 28px;
-    }
-}
+        .login-card {
+            position: relative;
+            z-index: 2;
+            background: var(--surface);
+            padding: 32px;
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            width: 100%;
+            max-width: 420px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
 
-/* SMALL TABLETS AND PHONES */
-@media (max-width: 768px) {
-    .main-container {
-        grid-template-columns: 1fr;
-        grid-template-rows: auto 1fr;
-    }
+        .login-card input {
+            width: 100%;
+            padding: 12px 14px;
+            border: 1px solid var(--line);
+            border-radius: 12px;
+            font: inherit;
+        }
 
-    .welcome-message {
-        min-height: auto;
-        padding: 40px 8% 32px;
-        align-items: center;
-        text-align: center;
-    }
+        .login-card button {
+            padding: 12px;
+            border: 0;
+            border-radius: 12px;
+            cursor: pointer;
+            font: inherit;
+            color: #fff;
+            background: var(--brand-gradient);
+            transition:
+                opacity 0.2s ease,
+                transform 0.2s ease;
+        }
 
-    .brand-copy {
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-    }
+        .login-card button:hover {
+            opacity: 0.9;
+            transform: translateY(-1px);
+        }
 
-    .brand-mark {
-        width: 75px;
-        max-width: none;
-        margin-bottom: 12px;
-    }
+        .login-card a {
+            color: var(--muted);
+            font-size: 12px;
+            text-align: left;
+        }
 
-    .welcome-message h1 {
-        font-size: clamp(2rem, 7vw, 3.5rem);
-        letter-spacing: -2px;
-    }
+        /* ---------- Login text ---------- */
 
-    .welcome-message p {
-        font-size: 1rem;
-    }
+        .welcome-text {
+            display: flex;
+            flex-direction: column;
+            margin-bottom: 12px;
+            gap: 4px;
+            text-align: left;
+        }
 
-    .login-wrap {
-        min-height: auto;
-        padding: 32px 8% 48px;
-        align-items: start;
-    }
+        .welcome-text h2 {
+            font-size: 25px;
+            font-weight: 800;
+            margin: 0;
+        }
 
-    .login-card {
-        max-width: 460px;
-        padding: 28px;
-    }
-}
+        .welcome-text p {
+            color: var(--muted);
+            font-size: 14px;
+            margin: 0;
+        }
 
-/* MOBILE PHONES */
-@media (max-width: 480px) {
-    .welcome-message {
-        padding: 32px 7% 24px;
-    }
+        .field-label {
+            font-size: 12px;
+            color: var(--muted);
+            margin: 0;
+        }
 
-    .brand-mark {
-        width: 65px;
-    }
+        .email-field,
+        .password-field {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
 
-    .welcome-message h1 {
-        font-size: clamp(1.8rem, 9vw, 2.5rem);
-        letter-spacing: -1.5px;
-    }
+        #login-error {
+            color: #dc2626;
+            font-size: 12px;
+            min-height: 16px;
+            margin: 0;
+        }
 
-    .welcome-message p {
-        font-size: 0.9rem;
-    }
+        /* ---------- Active state login open ---------- */
 
-    .login-wrap {
-        padding: 24px 6% 40px;
-    }
+        .main-container.login-active {
+            grid-template-columns: 1fr 1fr;
+        }
 
-    .login-card {
-        padding: 24px 20px;
-        gap: 12px;
-    }
+        /* Hero returns to original positioning */
 
-    .welcome-text h2 {
-        font-size: 22px;
-    }
+        .main-container.login-active .welcome-message {
+            padding: 0 2vw 0 5vw;
+        }
 
-    .login-card input,
-    .login-card button {
-        padding: 13px;
-    }
-}
+        .main-container.login-active .brand-copy {
+            max-width: 100%;
+        }
 
-/* VERY SMALL PHONES */
-@media (max-width: 350px) {
-    .welcome-message h1 {
-        font-size: 1.7rem;
-    }
+        .main-container.login-active .brand-mark {
+            width: 15%;
+            max-height: none;
+            margin-bottom: 10px;
+        }
 
-    .login-card {
-        padding: 20px 16px;
-    }
-}
+        .main-container.login-active .welcome-message h1 {
+            font-size: clamp(2.8rem, 5vw, 5.5rem);
+            line-height: 1.25;
+            margin-bottom: 0;
+        }
 
+        /* Hide Login button */
+
+        .main-container.login-active .hero-login-btn {
+            opacity: 0;
+            pointer-events: none;
+            transform: translateY(15px);
+        }
+
+        /* Slide login card into position */
+
+        .main-container.login-active .login-wrap {
+            opacity: 1;
+            visibility: visible;
+            transform: translateX(0);
+        }
+
+        /* Mascot scales down and moves to original position */
+
+        .main-container.login-active .gif {
+            height: clamp(220px, 55vh, 650px);
+            max-width: 85%;
+            bottom: 0;
+            right: 6%;
+            transform: translateX(50%);
+        }
+
+        /* ---------- Tablets ---------- */
+
+        @media (max-width: 1024px) {
+            .welcome-message {
+                padding: 5vh 4vw 5vh 5vw;
+            }
+
+            .welcome-message h1 {
+                font-size: clamp(2.5rem, 5.5vw, 4.5rem);
+            }
+
+            .gif {
+                height: min(62vh, 600px);
+                max-width: 45vw;
+                right: 0;
+            }
+
+            .main-container.login-active .welcome-message h1 {
+                font-size: clamp(2.3rem, 4.5vw, 4rem);
+            }
+
+            .login-wrap {
+                padding: 24px;
+            }
+
+            .login-card {
+                padding: 28px;
+            }
+        }
+
+        /* ---------- Mobile and small tablets ---------- */
+
+        @media (max-width: 768px) {
+            .main-container {
+                grid-template-columns: 1fr;
+                grid-template-rows: auto 1fr;
+                height: auto;
+                min-height: 100vh;
+                min-height: 100dvh;
+                overflow-x: hidden;
+                overflow-y: auto;
+            }
+
+            /* Initial hero */
+
+            .welcome-message {
+                min-height: 100vh;
+                min-height: 100dvh;
+                padding: 48px 8% 40px;
+            }
+
+            .brand-copy {
+                max-width: 85%;
+            }
+
+            .brand-mark {
+                width: 75px;
+                max-height: none;
+                margin-bottom: 18px;
+            }
+
+            .welcome-message h1 {
+                font-size: clamp(2.5rem, 8vw, 4rem);
+                line-height: 1.25;
+            }
+
+            .welcome-message p {
+                font-size: 0.95rem;
+            }
+
+            .hero-login-btn {
+                margin-top: 28px;
+            }
+
+            .gif {
+                height: clamp(180px, 38vh, 340px);
+                max-width: 65vw;
+                right: 0;
+                bottom: 0;
+            }
+
+            /* Active hero */
+
+            .main-container.login-active {
+                grid-template-columns: 1fr;
+            }
+
+            .main-container.login-active .welcome-message {
+                min-height: 0;
+                padding: 32px 8% 20px;
+            }
+
+            .main-container.login-active .brand-mark {
+                width: 65px;
+            }
+
+            .main-container.login-active .welcome-message h1 {
+                font-size: clamp(2rem, 7vw, 3.5rem);
+            }
+
+            /* Login card slides up */
+
+            .login-wrap {
+                grid-column: 1;
+                grid-row: 2;
+                width: 100%;
+                min-height: auto;
+                padding: 32px 8% 48px;
+                transform: translateY(100%);
+            }
+
+            /* Mascot moves to its mobile position */
+
+            .main-container.login-active .gif {
+                height: clamp(130px, 30vw, 200px);
+                right: 0;
+                bottom: auto;
+                top: 20px;
+                transform: none;
+            }
+
+            .main-container.login-active .hero-login-btn {
+                display: none;
+            }
+        }
+
+        /* ---------- Small mobile phones ---------- */
+
+        @media (max-width: 480px) {
+            .welcome-message {
+                padding: 40px 7%;
+            }
+
+            .brand-copy {
+                max-width: 90%;
+            }
+
+            .welcome-message h1 {
+                font-size: clamp(2.2rem, 9vw, 3.5rem);
+            }
+
+            .welcome-message p {
+                font-size: 0.9rem;
+            }
+
+            .hero-login-btn {
+                padding: 13px 36px;
+                margin-top: 24px;
+            }
+
+            .gif {
+                height: 190px;
+                max-width: 60vw;
+            }
+
+            .login-wrap {
+                padding: 24px 6% 40px;
+            }
+
+            .login-card {
+                padding: 24px 20px;
+            }
+
+            .welcome-text h2 {
+                font-size: 22px;
+            }
+
+            .login-card input,
+            .login-card button {
+                padding: 13px;
+            }
+        }
+
+        /* ---------- Very small phones ---------- */
+
+        @media (max-width: 350px) {
+            .welcome-message h1 {
+                font-size: 1.9rem;
+            }
+
+            .login-card {
+                padding: 20px 16px;
+            }
+        }
+
+        /* ---------- Short desktop viewports ---------- */
+
+        @media (min-width: 769px) and (max-height: 700px) {
+            .welcome-message {
+                padding-top: 24px;
+                padding-bottom: 24px;
+            }
+
+            .brand-mark {
+                width: 65px;
+                margin-bottom: 12px;
+            }
+
+            .welcome-message h1 {
+                font-size: clamp(2.2rem, 4.3vw, 4rem);
+                line-height: 1.18;
+                margin-bottom: 10px;
+            }
+
+            .hero-login-btn {
+                margin-top: 20px;
+                padding: 12px 34px;
+            }
+
+            .gif {
+                height: 58vh;
+            }
+        }
+
+        /* ---------- Accessibility ---------- */
+
+        @media (prefers-reduced-motion: reduce) {
+
+            *,
+            *::before,
+            *::after {
+                transition-duration: 0.01ms !important;
+            }
+
+            html {
+                scroll-behavior: auto;
+            }
+        }
     </style>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 </head>
 
 <body>
-    <main class="main-container">
+    <main class="main-container" id="main-container">
+
+        <img class="gif" src="img/MCFT CHARACTER GIF.gif" alt="MCFT Character">
+
+        <!-- Hero -->
         <div class="welcome-message">
             <div class="brand-copy">
                 <img class="brand-mark" src="img/MCFT_Logo_Marque_FullColour_RGB.webp" alt="MCFT">
-                <h1>EMPLOYEE SKILLS &amp; COMPETENCY MANAGEMENT</h1>
+                <h1>EMPLOYEE MANAGEMENT SYSTEM</h1>
                 <p>Monitor. Develop. Empower.</p>
+                <button type="button" class="hero-login-btn" id="hero-login-btn">Login!</button>
             </div>
         </div>
 
+        <!-- Login form -->
         <div class="login-wrap">
             <form class="login-card" id="login-form">
                 <div class="welcome-text">
@@ -287,49 +577,74 @@
                 </div>
 
                 <div class="email-field">
-                    <p class="field-label">Email</p>
+                    <label class="field-label" for="email">Email</label>
                     <input id="email" type="email" placeholder="name@company.com" autocomplete="username" required>
                 </div>
 
                 <div class="password-field">
-                    <p class="field-label">Password</p>
-                    <input id="password" type="password" placeholder="Password" autocomplete="current-password" required>
+                    <label class="field-label" for="password">Password</label>
+                    <input id="password" type="password" placeholder="Password" autocomplete="current-password"
+                        required>
                 </div>
 
                 <p id="login-error" role="alert"></p>
-
                 <button type="submit" id="login-btn">Sign in</button>
                 <a href="password.html">Forgot your password?</a>
             </form>
         </div>
+
     </main>
 
+    <!-- Firebase -->
     <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
     <script src="js/api.js"></script>
+
     <script>
+        (() => {
+            const container = document.getElementById('main-container');
+            const form = document.getElementById('login-form');
+            const emailInput = document.getElementById('email');
+            const passwordInput = document.getElementById('password');
+            const errorText = document.getElementById('login-error');
 
-        const loginParams = new URLSearchParams(location.search);
-        if (loginParams.get('denied')) {
-            document.getElementById('login-error').textContent =
-                'Your account does not have access yet. Ask an administrator to assign you a role.';
-        } else if (loginParams.get('password') === 'updated') {
-            document.getElementById('login-error').textContent = 'Password updated. Please sign in.';
-        }
+            const openLogin = () => container.classList.add('login-active');
+            const showMessage = (message) => { errorText.textContent = message; };
 
-        document.getElementById('login-form').addEventListener('submit', async (event) => {
-            event.preventDefault();
-            try {
-                await auth.signInWithEmailAndPassword(
-                    document.getElementById('email').value.trim(),
-                    document.getElementById('password').value
-                );
-                location.href = 'index.html';
-            } catch (error) {
-                document.getElementById('login-error').textContent = authMessage(error);
+            // Hero button: open the form, then focus once the 0.9s slide finishes
+            document.getElementById('hero-login-btn').addEventListener('click', () => {
+                openLogin();
+                setTimeout(() => emailInput.focus(), 900);
+            });
+
+            // Messages passed in through the URL
+            const params = new URLSearchParams(location.search);
+            let urlMessage = '';
+
+            if (params.get('denied')) {
+                urlMessage = 'Your account does not have access yet. Ask an administrator to assign you a role.';
+            } else if (params.get('password') === 'updated') {
+                urlMessage = 'Password updated. Please sign in.';
             }
-        });
+
+            if (urlMessage) {
+                showMessage(urlMessage);
+                openLogin();
+            }
+
+            // Sign in (auth and authMessage come from js/api.js)
+            form.addEventListener('submit', async (event) => {
+                event.preventDefault();
+
+                try {
+                    await auth.signInWithEmailAndPassword(emailInput.value.trim(), passwordInput.value);
+                    location.href = 'index.html';
+                } catch (error) {
+                    showMessage(authMessage(error));
+                }
+            });
+        })();
     </script>
 </body>
 
