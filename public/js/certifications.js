@@ -18,6 +18,8 @@
 
 let allCerts = [];       // every certification record
 let allEmployees = [];   // active employees (for the "Add" dropdown)
+let activeCertDetailId = null;
+let certDetailEvidenceUrl = null;
 
 const escapeHtml = makeSafe;   // shared helper from session.js
 
@@ -82,7 +84,7 @@ async function loadCertifications() {
         showTable();
     } catch (error) {
         console.error('Failed to load certifications:', error);
-        tbody.innerHTML = '<tr><td colspan="7">Error loading certifications: ' + escapeHtml(error.message) + '</td></tr>';
+        tbody.innerHTML = '<tr><td colspan="6">Error loading certifications: ' + escapeHtml(error.message) + '</td></tr>';
     }
 }
 
@@ -97,6 +99,16 @@ function fillDepartmentFilter() {
     select.replaceChildren(new Option('All Departments', ''));
     for (const name of [...departments].sort()) select.add(new Option(name, name));
     select.value = departments.has(chosen) ? chosen : '';
+}
+
+function fillSkillFilter() {
+    const select = document.getElementById('cert-filter-skill');
+    if (!select) return;
+    const chosen = select.value;
+    const skills = [...new Set(allCerts.map(c => c.skill).filter(Boolean))].sort();
+    select.replaceChildren(new Option('All Skills', ''));
+    skills.forEach(name => select.add(new Option(name, name)));
+    select.value = skills.includes(chosen) ? chosen : '';
 }
 
 // Counts the certifications and fills in the 4 summary cards + alert banner
@@ -138,6 +150,7 @@ function getFilteredCerts() {
     const expiryFilter = document.getElementById('cert-filter-expiry').value;
     const verifiedFilter = document.getElementById('cert-filter-verified').value;
     const deptFilter = document.getElementById('cert-filter-dept').value;
+    const skillFilter = document.getElementById('cert-filter-skill')?.value || '';
 
     return allCerts.filter(function (cert) {
         const emp = cert.employees || {};
@@ -173,7 +186,7 @@ function showTable() {
     const certs = getFilteredCerts();
 
     if (certs.length === 0) {
-        tbody.innerHTML = '<tr><td colspan="7">No certification records match the current filters.</td></tr>';
+        tbody.innerHTML = '<tr><td colspan="6">No certification records match the current filters.</td></tr>';
         return;
     }
 
@@ -193,18 +206,16 @@ function showTable() {
         let evidenceCell = '<span class="muted-text">None</span>';
         if (cert.evidence_file_id) {
             evidenceCell = '<a href="#" class="evidence-link" onclick="viewEvidence(\'' + escapeHtml(cert.evidence_file_id) + '\'); return false;">View File</a>';
-        } else if (safeUrl(cert.evidence_url)) {
-            evidenceCell = '<a href="' + escapeHtml(safeUrl(cert.evidence_url)) + '" target="_blank" rel="noopener" class="evidence-link">View File</a>';
-        }
-
-        // The Verify button only shows for certifications that are not verified yet
-        let verifyButton = '';
-        if (!cert.verified) {
-            verifyButton = '<button type="button" class="btn-verify-approve" onclick="verifyCert(\'' + id + '\')">Verify</button>';
+        } else {
+            const evidenceUrl = cert.evidence_url ? safeUrl(cert.evidence_url) : '';
+            if (evidenceUrl) {
+                evidenceCell = '<a href="' + escapeHtml(evidenceUrl) + '" target="_blank" rel="noopener" class="evidence-link">View File</a>';
+            }
         }
 
         rowsHtml += `
-            <tr>
+            <tr class="certification-row" data-cert-id="${id}" tabindex="0"
+                aria-label="View certification details for ${escapeHtml(cert.name || 'certification')}">
                 <td>
                     <div class="matrix-emp-cell">
                         <a href="employees.html?id=${escapeHtml(cert.employee_id)}">${escapeHtml(emp.full_name || 'Unknown Employee')}</a>
@@ -223,17 +234,216 @@ function showTable() {
                 <td><span class="status ${stateClass}">${state}</span></td>
                 <td>${verifyBadge}</td>
                 <td>${evidenceCell}</td>
-                <td>
-                    <div class="verify-action-group">
-                        ${verifyButton}
-                        <button type="button" class="table-btn" onclick="openEditCertModal('${id}')">Edit</button>
-                        <button type="button" class="btn-verify-reject" onclick="openDeleteCertModal('${id}')">Delete</button>
-                    </div>
-                </td>
             </tr>
         `;
     }
     tbody.innerHTML = rowsHtml;
+    tbody.querySelectorAll('.certification-row').forEach(row => {
+        row.addEventListener('click', event => {
+            if (event.target.closest('a, button, input, select, textarea')) return;
+            openCertDetails(row.dataset.certId);
+        });
+        row.addEventListener('keydown', event => {
+            if (event.key !== 'Enter' && event.key !== ' ') return;
+            if (event.target.closest('a, button, input, select, textarea')) return;
+            event.preventDefault();
+            openCertDetails(row.dataset.certId);
+        });
+    });
+}
+
+function openCertDetails(certId) {
+    const cert = findCert(certId);
+    if (!cert) return;
+
+    if (certDetailEvidenceUrl) URL.revokeObjectURL(certDetailEvidenceUrl);
+    certDetailEvidenceUrl = null;
+    activeCertDetailId = String(cert.id);
+
+    const employee = cert.employees || {};
+    const validity = getExpiryState(cert);
+    const validityClasses = {
+        Active: 'active-status',
+        Expiring: 'expiring-status',
+        Expired: 'expired-status'
+    };
+
+    document.getElementById('cert-detail-name').textContent = cert.name || 'Certification';
+    document.getElementById('cert-detail-issuer').textContent =
+        cert.issuer ? `Issued by ${cert.issuer}` : 'Issuer not provided';
+    document.getElementById('cert-detail-employee').textContent =
+        `${employee.full_name || 'Unknown Employee'}${employee.employee_no ? ` · ${employee.employee_no}` : ''}${employee.department ? ` · ${employee.department}` : ''}`;
+    document.getElementById('cert-detail-skill').textContent = cert.skill || 'No skill';
+    document.getElementById('cert-detail-program').textContent = cert.training_program || 'No training program';
+    document.getElementById('cert-detail-issued').textContent = cert.issued_on || 'Not provided';
+    document.getElementById('cert-detail-expires').textContent = cert.expires_on
+        ? `${cert.expires_on} (${getDaysRemainingLabel(cert.expires_on)})`
+        : 'No expiration';
+
+    const validityBadge = document.getElementById('cert-detail-validity');
+    validityBadge.textContent = validity;
+    validityBadge.className = `status ${validityClasses[validity]}`;
+
+    const verificationBadge = document.getElementById('cert-detail-verification');
+    verificationBadge.textContent = cert.verified ? 'Verified' : 'Pending';
+    verificationBadge.className = cert.verified
+        ? 'status active-status'
+        : 'status pending-status';
+
+    const actionAlert = document.getElementById('cert-detail-action-alert');
+    actionAlert.hidden = !cert.needs_action;
+    document.getElementById('cert-detail-action-note').textContent =
+        cert.action_note || 'Please review this certification.';
+    document.getElementById('cert-detail-action-error').textContent = '';
+    document.getElementById('cert-detail-resolve').onclick = () => resolveCertificationAction(cert.id);
+
+    const noteForm = document.getElementById('cert-action-note-form');
+    noteForm.hidden = true;
+    document.getElementById('cert-action-note-input').value = cert.action_note || '';
+    document.getElementById('cert-action-note-error').textContent = '';
+    const needActionButton = document.getElementById('cert-detail-need-action');
+    needActionButton.textContent = cert.needs_action ? 'Update Action Note' : 'Need Action';
+    needActionButton.onclick = () => {
+        noteForm.hidden = false;
+        document.getElementById('cert-action-note-input').focus();
+    };
+
+    const verifyButton = document.getElementById('cert-detail-verify');
+    verifyButton.hidden = Boolean(cert.verified);
+    verifyButton.onclick = () => verifyCert(cert.id);
+    document.getElementById('cert-detail-edit').onclick = () => {
+        closeCertDetails();
+        openEditCertModal(cert.id);
+    };
+    document.getElementById('cert-detail-delete').onclick = () => openDeleteCertModal(cert.id);
+
+    document.getElementById('cert-detail-modal').style.display = 'flex';
+    if (window.lucide) lucide.createIcons();
+    renderCertDetailEvidence(cert, activeCertDetailId);
+}
+
+async function saveCertificationActionNote(event) {
+    event.preventDefault();
+    const certId = activeCertDetailId;
+    if (!certId) return;
+
+    const form = document.getElementById('cert-action-note-form');
+    const saveButton = document.getElementById('cert-action-note-save');
+    const error = document.getElementById('cert-action-note-error');
+    error.textContent = '';
+    saveButton.disabled = true;
+
+    try {
+        const note = document.getElementById('cert-action-note-input').value;
+        await api.setCertificationNeedsAction(certId, note);
+        form.hidden = true;
+        await loadCertifications();
+        openCertDetails(certId);
+    } catch (saveError) {
+        error.textContent = saveError.message || 'Could not save the action note.';
+    } finally {
+        saveButton.disabled = false;
+    }
+}
+
+async function resolveCertificationAction(certId) {
+    const button = document.getElementById('cert-detail-resolve');
+    const error = document.getElementById('cert-detail-action-error');
+    error.textContent = '';
+    button.disabled = true;
+
+    try {
+        await api.clearCertificationNeedsAction(certId);
+        await loadCertifications();
+        openCertDetails(certId);
+    } catch (resolveError) {
+        error.textContent = resolveError.message || 'Could not mark the action complete.';
+    } finally {
+        button.disabled = false;
+    }
+}
+
+function evidenceLink(url, label) {
+    const link = document.createElement('a');
+    link.href = url;
+    link.target = '_blank';
+    link.rel = 'noopener';
+    link.className = 'evidence-link';
+    link.textContent = label;
+    return link;
+}
+
+function evidenceMessage(text) {
+    const message = document.createElement('span');
+    message.className = 'muted-text';
+    message.textContent = text;
+    return message;
+}
+
+async function renderCertDetailEvidence(cert, detailId) {
+    const evidenceContent = document.getElementById('cert-detail-evidence-content');
+    evidenceContent.replaceChildren(evidenceMessage('Loading evidence...'));
+
+    if (cert.evidence_file_id) {
+        try {
+            const file = await api.getEvidenceFile(cert.evidence_file_id);
+            if (activeCertDetailId !== detailId) return;
+
+            const blob = new Blob([file.bytes], { type: file.contentType });
+            const url = URL.createObjectURL(blob);
+            certDetailEvidenceUrl = url;
+
+            if (file.contentType.toLowerCase().startsWith('image/')) {
+                const image = document.createElement('img');
+                image.className = 'cert-evidence-preview';
+                image.alt = `Evidence for ${cert.name || 'certification'}`;
+                image.src = url;
+                image.onerror = () => {
+                    if (activeCertDetailId !== detailId) return;
+                    evidenceContent.replaceChildren(evidenceMessage('Image preview could not be loaded.'));
+                };
+                evidenceContent.replaceChildren(image, evidenceLink(url, 'Open full-size image'));
+            } else {
+                evidenceContent.replaceChildren(evidenceLink(url, file.fileName || 'Open evidence file'));
+            }
+        } catch (error) {
+            if (activeCertDetailId === detailId) {
+                evidenceContent.replaceChildren(
+                    evidenceMessage(`Could not load evidence: ${error.message}`)
+                );
+            }
+        }
+        return;
+    }
+
+    const externalEvidenceUrl = cert.evidence_url ? safeUrl(cert.evidence_url) : '';
+    if (!externalEvidenceUrl) {
+        evidenceContent.replaceChildren(evidenceMessage('No evidence attached.'));
+        return;
+    }
+
+    const isImageUrl = /\.(?:jpe?g|png|webp)$/i.test(new URL(externalEvidenceUrl).pathname);
+    if (isImageUrl) {
+        const image = document.createElement('img');
+        image.className = 'cert-evidence-preview';
+        image.alt = `Evidence for ${cert.name || 'certification'}`;
+        image.src = externalEvidenceUrl;
+        image.onerror = () => {
+            if (activeCertDetailId !== detailId) return;
+            evidenceContent.replaceChildren(evidenceLink(externalEvidenceUrl, 'Open evidence file'));
+        };
+        evidenceContent.replaceChildren(image, evidenceLink(externalEvidenceUrl, 'Open full-size image'));
+    } else {
+        evidenceContent.replaceChildren(evidenceLink(externalEvidenceUrl, 'View evidence file'));
+    }
+}
+
+function closeCertDetails() {
+    activeCertDetailId = null;
+    if (certDetailEvidenceUrl) URL.revokeObjectURL(certDetailEvidenceUrl);
+    certDetailEvidenceUrl = null;
+    document.getElementById('cert-action-note-form').hidden = true;
+    document.getElementById('cert-detail-modal').style.display = 'none';
 }
 
 
@@ -432,6 +642,7 @@ async function confirmDeleteCert() {
     try {
         await api.deleteCertification(certId);
         closeDeleteCertModal();
+        closeCertDetails();
         await loadCertifications();
     } catch (error) {
         errorBox.textContent = error.message;
@@ -449,6 +660,9 @@ async function verifyCert(certId) {
     try {
         await api.updateCertification(certId, { verified: true });
         await loadCertifications();
+        if (document.getElementById('cert-detail-modal').style.display === 'flex') {
+            openCertDetails(certId);
+        }
     } catch (error) {
         alert('Could not verify: ' + error.message);
     }
@@ -503,6 +717,7 @@ document.addEventListener('keydown', function (event) {
         closeAddCertModal();
         closeEditCertModal();
         closeDeleteCertModal();
+        closeCertDetails();
     }
 });
 
@@ -514,6 +729,14 @@ document.addEventListener('DOMContentLoaded', async function () {
 
     // Buttons and forms
     document.getElementById('btn-new-cert').addEventListener('click', openAddCertModal);
+    document.getElementById('cert-detail-close').addEventListener('click', closeCertDetails);
+    document.getElementById('cert-detail-modal').addEventListener('click', event => {
+        if (event.target.id === 'cert-detail-modal') closeCertDetails();
+    });
+    document.getElementById('cert-action-note-form').addEventListener('submit', saveCertificationActionNote);
+    document.getElementById('cert-action-note-cancel').addEventListener('click', () => {
+        document.getElementById('cert-action-note-form').hidden = true;
+    });
     document.getElementById('add-cert-form').addEventListener('submit', saveAddCert);
     document.getElementById('edit-cert-form').addEventListener('submit', saveEditCert);
     document.getElementById('btn-export-certs').addEventListener('click', exportCsv);
@@ -527,6 +750,7 @@ document.addEventListener('DOMContentLoaded', async function () {
     document.getElementById('cert-filter-expiry').addEventListener('change', showTable);
     document.getElementById('cert-filter-verified').addEventListener('change', showTable);
     document.getElementById('cert-filter-dept').addEventListener('change', showTable);
+    document.getElementById('cert-filter-skill')?.addEventListener('change', showTable);
 
     document.getElementById('btn-filter-urgent').addEventListener('click', function () {
         document.getElementById('cert-filter-expiry').value = 'urgent';

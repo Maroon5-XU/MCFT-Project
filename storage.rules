@@ -11,5 +11,14 @@ service firebase.storage {
       allow read: if isStaff();
       allow write: if isStaff() && request.resource.size < 10 * 1024 * 1024;
     }
+
+    match /profile_photos/{uid} {
+      allow read: if isStaff();
+      allow write: if isStaff()
+        && request.auth.uid == uid
+        && request.resource != null
+        && request.resource.size <= 5 * 1024 * 1024
+        && request.resource.contentType.matches('image/(jpeg|png|webp)');
+    }
   }
 }

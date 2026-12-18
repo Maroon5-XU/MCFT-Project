@@ -32,6 +32,8 @@
                         <i data-lucide="award"></i>
                     </a>
                 </li>
+                <li><a href="skills.html" class="nav-link" title="Skills" data-tooltip="Skills"><i data-lucide="brain"></i></a></li>
+                <li><a href="reports.html" class="nav-link" title="Reports" data-tooltip="Reports"><i data-lucide="file-chart-column"></i></a></li>
             </ul>
 
             <div class="sidebar-bottom">
@@ -59,7 +61,7 @@
                 </div>
 
                 <div class="user-profile" id="user-profile">
-                    <img id="user-avatar" src="img/profile.jpg" alt="User Profile">
+                    <div class="user-avatar" id="user-avatar" role="img" aria-label="Profile initials">U</div>
                     <div class="user-info">
                         <h4 id="user-name">Admin Name</h4>
                         <span id="user-role">HR Manager</span>
@@ -160,6 +162,9 @@
                     <select id="cert-filter-dept">
                         <option value="">All Departments</option>
                     </select>
+                    <select id="cert-filter-skill">
+                        <option value="">All Skills</option>
+                    </select>
                 </div>
 
                 <div class="table-container">
@@ -172,12 +177,11 @@
                                 <th>Validity Status</th>
                                 <th>Verification</th>
                                 <th>Evidence</th>
-                                <th>Actions</th>
                             </tr>
                         </thead>
                         <tbody id="cert-table-rows">
                             <tr>
-                                <td colspan="7">Loading certifications...</td>
+                                <td colspan="6">Loading certifications...</td>
                             </tr>
                         </tbody>
                     </table>
@@ -185,6 +189,76 @@
             </section>
         </section>
     </main>
+
+    <div class="mcft-modal-backdrop" id="cert-detail-modal" style="display: none;">
+        <section class="mcft-modal cert-detail-modal" role="dialog" aria-modal="true"
+            aria-labelledby="cert-detail-title">
+            <div class="mcft-modal-header">
+                <h3 id="cert-detail-title">Certification Details</h3>
+                <button type="button" class="icon-btn" id="cert-detail-close" aria-label="Close">
+                    <i data-lucide="x"></i>
+                </button>
+            </div>
+
+            <div class="cert-detail-identity">
+                <h4 id="cert-detail-name"></h4>
+                <p id="cert-detail-issuer"></p>
+            </div>
+
+            <p class="cert-detail-employee" id="cert-detail-employee"></p>
+
+            <div class="cert-detail-statuses">
+                <div><span>Validity</span><strong class="status" id="cert-detail-validity"></strong></div>
+                <div><span>Verification</span><strong class="status" id="cert-detail-verification"></strong></div>
+            </div>
+
+            <div class="cert-action-alert" id="cert-detail-action-alert" hidden>
+                <div>
+                    <strong>Needs action</strong>
+                    <p id="cert-detail-action-note"></p>
+                    <p class="modal-error" id="cert-detail-action-error"></p>
+                </div>
+                <button type="button" class="table-btn" id="cert-detail-resolve">Mark complete</button>
+            </div>
+
+            <dl class="cert-detail-grid">
+                <div><dt>Skill</dt><dd id="cert-detail-skill"></dd></div>
+                <div><dt>Training Program</dt><dd id="cert-detail-program"></dd></div>
+                <div><dt>Issued</dt><dd id="cert-detail-issued"></dd></div>
+                <div><dt>Expires</dt><dd id="cert-detail-expires"></dd></div>
+            </dl>
+
+            <section class="cert-detail-evidence">
+                <h4>Evidence</h4>
+                <div id="cert-detail-evidence-content"></div>
+            </section>
+
+            <form class="cert-action-note-form" id="cert-action-note-form" hidden>
+                <label for="cert-action-note-input">Note for employee</label>
+                <textarea id="cert-action-note-input" maxlength="500" rows="3" required
+                    placeholder="Explain what the employee needs to do."></textarea>
+                <p class="modal-error" id="cert-action-note-error"></p>
+                <div class="cert-action-note-form-actions">
+                    <button type="button" class="table-btn" id="cert-action-note-cancel">Cancel</button>
+                    <button type="submit" class="primary-pill-btn" id="cert-action-note-save">Send note</button>
+                </div>
+            </form>
+
+            <div class="cert-detail-actions">
+                <button type="button" class="btn-verify-approve" id="cert-detail-verify">Verify</button>
+                <button type="button" class="table-btn" id="cert-detail-need-action">Need Action</button>
+                <button type="button" class="icon-btn" id="cert-detail-edit" title="Edit certification"
+                    aria-label="Edit certification">
+                    <i data-lucide="pencil"></i>
+                </button>
+            </div>
+
+            <div class="cert-detail-danger">
+                <span>Delete this certification record</span>
+                <button type="button" class="btn-verify-reject" id="cert-detail-delete">Delete</button>
+            </div>
+        </section>
+    </div>
 
     <!-- =====================================================
          MODALS

@@ -9,6 +9,12 @@ service cloud.firestore {
     }
     function isAdmin() { return role() == 'administrator'; }
     function isStaff() { return role() in ['administrator', 'manager']; }
+    function isEmployeeFor(employeeId) {
+      return signedIn()
+        && exists(accessDoc())
+        && get(accessDoc()).data.role == 'employee'
+        && get(accessDoc()).data.employee_id == employeeId;
+    }
 
     // One document per login. A new login may only register itself with no access;
     // administrators assign roles. Nobody can promote an account to administrator
@@ -19,18 +25,58 @@ service cloud.firestore {
                         && request.resource.data.role == 'disabled'
                         && request.resource.data.email == request.auth.token.email)
                     || (isAdmin() && request.resource.data.role in ['employee', 'manager']);
-      allow update: if isAdmin()
+      allow update: if (isAdmin()
                     && (request.resource.data.role == resource.data.role
                         || (resource.data.role != 'administrator'
-                            && request.resource.data.role in ['employee', 'manager', 'disabled']));
+                            && request.resource.data.role in ['employee', 'manager', 'disabled'])))
+                    || (signedIn() && request.auth.uid == uid
+                        && request.resource.data.diff(resource.data).affectedKeys()
+                        .hasOnly(['firstName', 'lastName', 'photo_url', 'profile_photo_data', 'profile_photo_type', 'updated_at'])
+                        && request.resource.data.firstName is string
+                        && request.resource.data.lastName is string
+                        && request.resource.data.keys().hasAny(['profile_photo_data'])
+                            == request.resource.data.keys().hasAny(['profile_photo_type'])
+                        && (!request.resource.data.keys().hasAny(['profile_photo_data'])
+                            || (request.resource.data.profile_photo_data is bytes
+                                && request.resource.data.profile_photo_data.size() <= 204800
+                                && request.resource.data.profile_photo_type
+                                    in ['image/jpeg', 'image/png', 'image/webp']))
+                        && (!request.resource.data.keys().hasAny(['photo_url'])
+                            || (request.resource.data.photo_url is string
+                                && request.resource.data.photo_url.size() <= 2048)));
       allow delete: if false;
     }
 
+    match /employees/{employeeId} {
+      allow read: if isStaff() || isEmployeeFor(employeeId);
+      allow write: if isStaff();
+    }
+
+    match /certifications/{certificationId} {
+      allow read: if isStaff() || isEmployeeFor(resource.data.employee_id);
+      allow write: if isStaff();
+    }
+
+    match /certification_files/{fileId} {
+      allow read: if isStaff() || isEmployeeFor(resource.data.employee_id);
+      allow write: if isStaff();
+    }
+
+    // Employees can read shared catalog labels used on their own certification records.
+    match /skills/{skillId} {
+      allow read: if isStaff() || role() == 'employee';
+      allow write: if isStaff();
+    }
+
+    match /training_programs/{programId} {
+      allow read: if isStaff() || role() == 'employee';
+      allow write: if isStaff();
+    }
 
     // Workforce data: administrators and managers.
     match /{collection}/{id} {
       allow read, write: if isStaff()
-        && collection in ['employees', 'certifications'];
+        && collection in ['employees', 'certifications', 'skills', 'training_programs', 'departments', 'positions', 'certification_files', 'training_records'];
     }
   }
 }

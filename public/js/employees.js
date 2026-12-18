@@ -29,6 +29,90 @@ function getCertStatusBadge(cert) {
 
 let allEmployees = [];
 let selectedEmployeeId = null;
+let selectedEmployeePhotoUrl = null;
+const employeeListPhotoUrls = [];
+
+function clearEmployeeListPhotoUrls() {
+    employeeListPhotoUrls.forEach(photoUrl => URL.revokeObjectURL(photoUrl));
+    employeeListPhotoUrls.length = 0;
+}
+
+function revokeSelectedEmployeePhoto() {
+    if (selectedEmployeePhotoUrl) {
+        URL.revokeObjectURL(selectedEmployeePhotoUrl);
+        selectedEmployeePhotoUrl = null;
+    }
+}
+
+function setEmployeePhotoInitials(employee, avatar) {
+    const nameParts = `${employee.first_name || ''} ${employee.last_name || ''}`
+        .trim()
+        .split(/\s+/)
+        .filter(Boolean);
+    if (nameParts.length === 0 && employee.full_name) {
+        nameParts.push(...employee.full_name.trim().split(/\s+/).filter(Boolean));
+    }
+    avatar.replaceChildren(document.createTextNode(
+        nameParts.slice(0, 2).map(part => part.charAt(0)).join('').toUpperCase() || 'E'
+    ));
+    avatar.setAttribute('aria-label', `${employee.full_name || 'Employee'} profile initials`);
+}
+
+function renderEmployeeListPhotos(employees, tbody) {
+    employees.forEach((employee, index) => {
+        const avatar = tbody.rows[index]?.querySelector('.employee-list-avatar');
+        if (!avatar) return;
+
+        setEmployeePhotoInitials(employee, avatar);
+        const photoData = employee.profile_photo_data;
+        if (!photoData || typeof photoData.toUint8Array !== 'function') return;
+
+        const photoUrl = URL.createObjectURL(new Blob([photoData.toUint8Array()], {
+            type: employee.profile_photo_type || 'image/jpeg'
+        }));
+        employeeListPhotoUrls.push(photoUrl);
+
+        const image = document.createElement('img');
+        image.alt = '';
+        image.onerror = () => {
+            if (image.parentElement !== avatar) return;
+            URL.revokeObjectURL(photoUrl);
+            setEmployeePhotoInitials(employee, avatar);
+        };
+        image.src = photoUrl;
+        avatar.replaceChildren(image);
+        avatar.setAttribute('aria-label', `${employee.full_name || 'Employee'} profile picture`);
+    });
+}
+
+function renderEmployeePhoto(employee) {
+    const avatar = document.getElementById('prof-employee-photo');
+    revokeSelectedEmployeePhoto();
+    avatar.replaceChildren();
+
+    const photoData = employee.profile_photo_data;
+    if (!photoData || typeof photoData.toUint8Array !== 'function') {
+        setEmployeePhotoInitials(employee, avatar);
+        return;
+    }
+
+    const blob = new Blob([photoData.toUint8Array()], {
+        type: employee.profile_photo_type || 'image/jpeg'
+    });
+    selectedEmployeePhotoUrl = URL.createObjectURL(blob);
+    const photoUrl = selectedEmployeePhotoUrl;
+    const image = document.createElement('img');
+    image.alt = '';
+    image.onerror = () => {
+        if (selectedEmployeePhotoUrl === photoUrl) {
+            revokeSelectedEmployeePhoto();
+            setEmployeePhotoInitials(employee, avatar);
+        }
+    };
+    image.src = photoUrl;
+    avatar.append(image);
+    avatar.setAttribute('aria-label', `${employee.full_name || 'Employee'} profile picture`);
+}
 
 
 // Fills a <select> with { id, name } rows (the option value is the id).
@@ -49,6 +133,7 @@ async function loadOrgOptions() {
     ]);
 
     fillIdSelect(document.getElementById('filter-dept'), 'All Departments', departments);
+    fillIdSelect(document.getElementById('filter-position'), 'All Positions', positions);
     fillIdSelect(document.getElementById('add-emp-department'), 'Select department...', departments);
     fillIdSelect(document.getElementById('edit-emp-department'), 'Select department...', departments);
     fillIdSelect(document.getElementById('add-emp-position'), 'Select position...', positions);
@@ -62,6 +147,8 @@ async function loadDirectory() {
     const search = document.getElementById('emp-page-search').value.trim();
     const department_id = document.getElementById('filter-dept').value;
     const status = document.getElementById('filter-status').value;
+    const position_id = document.getElementById('filter-position')?.value || '';
+    const certification = document.getElementById('filter-certification')?.value || '';
 
     try {
         const list = await api.getAllEmployees({
@@ -72,7 +159,7 @@ async function loadDirectory() {
 
         allEmployees = list;
 
-        if (!search && !department_id && !status) {
+        if (!search && !department_id && !position_id && !status && !certification) {
             const activeCount = list.filter(
                 emp => emp.status === 'Active'
             ).length;
@@ -83,8 +170,9 @@ async function loadDirectory() {
         }
 
         if (list.length === 0) {
+            clearEmployeeListPhotoUrls();
             tbody.innerHTML =
-                '<tr><td colspan="6">No matching employees found.</td></tr>';
+                '<tr><td colspan="5">No matching employees found.</td></tr>';
             return;
         }
 
@@ -95,12 +183,16 @@ async function loadDirectory() {
                 ? 'status active-status'
                 : 'status inactive-status';
 
-            const id = makeSafe(emp.id);
-
             rowsHtml += `
-                <tr>
+                <tr class="employee-directory-row" data-employee-id="${makeSafe(emp.id)}"
+                    tabindex="0" aria-label="Open profile for ${makeSafe(emp.full_name)}">
                     <td><strong>${makeSafe(emp.employee_no)}</strong></td>
-                    <td>${makeSafe(emp.full_name)}</td>
+                    <td>
+                        <span class="employee-list-identity">
+                            <span class="employee-list-avatar" role="img"></span>
+                            <span>${makeSafe(emp.full_name)}</span>
+                        </span>
+                    </td>
                     <td>${makeSafe(emp.department || '-')}</td>
                     <td>${makeSafe(emp.position || '-')}</td>
                     <td>
@@ -108,52 +200,36 @@ async function loadDirectory() {
                             ${makeSafe(emp.status)}
                         </span>
                     </td>
-                    <td>
-                        <div class="table-action-group">
-                            <button type="button" class="table-btn"
-                                onclick="selectEmployeeProfile('${id}')">
-                                Profile
-                            </button>
-
-                            <button type="button" class="table-btn"
-                                onclick="editEmployeeFromRow('${id}')">
-                                Edit
-                            </button>
-
-                            <button type="button" class="table-btn" style="background-color: #e74c3c; color: white;"
-                                onclick="deleteEmployee('${id}')">
-                                Delete
-                            </button>
-                        </div>
-                    </td>
                 </tr>
             `;
         }
 
+        clearEmployeeListPhotoUrls();
         tbody.innerHTML = rowsHtml;
+        renderEmployeeListPhotos(list, tbody);
+        tbody.querySelectorAll('.employee-directory-row').forEach(row => {
+            row.addEventListener('click', () => {
+                selectEmployeeProfile(row.dataset.employeeId);
+            });
+            row.addEventListener('keydown', event => {
+                if (event.key !== 'Enter' && event.key !== ' ') return;
+                event.preventDefault();
+                selectEmployeeProfile(row.dataset.employeeId);
+            });
+        });
 
     } catch (error) {
+        clearEmployeeListPhotoUrls();
         tbody.innerHTML =
-            '<tr><td colspan="6">Error: ' +
+            '<tr><td colspan="5">Error: ' +
             makeSafe(error.message) +
             '</td></tr>';
     }
 }
 
 
-function editEmployeeFromRow(employeeId) {
-    const employee = allEmployees.find(
-        emp => emp.id === employeeId
-    );
-
-    if (employee) {
-        openEditEmployeeModal(employee);
-    }
-}
-
-
-function deleteEmployee(employeeId) {
-    const employee = allEmployees.find(
+function deleteEmployee(employeeId, employeeOverride) {
+    const employee = employeeOverride || allEmployees.find(
         emp => emp.id === employeeId
     );
 
@@ -169,11 +245,12 @@ function deleteEmployee(employeeId) {
     }
 
     api.deleteEmployee(employeeId)
-        .then(() => {
-            loadDirectory();
+        .then(async () => {
+            await loadDirectory();
 
             if (selectedEmployeeId === employeeId) {
                 selectedEmployeeId = null;
+                revokeSelectedEmployeePhoto();
 
                 document.getElementById('profile-empty-state').style.display = 'block';
                 document.getElementById('profile-loaded-state').style.display = 'none';
@@ -200,6 +277,7 @@ async function selectEmployeeProfile(employeeId) {
 
         showText('prof-emp-no', emp.employee_no);
         showText('prof-full-name', emp.full_name);
+        renderEmployeePhoto(emp);
 
         showText(
             'prof-role-dept',
@@ -218,6 +296,10 @@ async function selectEmployeeProfile(employeeId) {
 
         document.getElementById('btn-edit-employee').onclick = function () {
             openEditEmployeeModal(emp);
+        };
+
+        document.getElementById('btn-delete-employee').onclick = function () {
+            deleteEmployee(emp.id, emp);
         };
 
         document.getElementById('prof-add-cert').onclick = function () {
@@ -253,6 +335,12 @@ async function selectEmployeeProfile(employeeId) {
                                 Expires: ${makeSafe(cert.expires_on || 'No expiry')}
                                 · ${verifyText}
                             </div>
+                            ${cert.needs_action ? `
+                                <div class="employee-action-note">
+                                    <strong>Action needed</strong>
+                                    <p>${makeSafe(cert.action_note || 'Please review this certification.')}</p>
+                                </div>
+                            ` : ''}
                         </div>
 
                         ${getCertStatusBadge(cert)}
@@ -311,11 +399,12 @@ async function saveAddEmployee(event) {
 
         status: document.getElementById('add-emp-status').value
     };
+    const photoFile = document.getElementById('add-emp-photo').files[0];
 
     saveButton.disabled = true;
 
     try {
-        await api.addEmployee(newEmployee);
+        await api.addEmployee(newEmployee, photoFile);
 
         closeAddEmployeeModal();
 
@@ -335,6 +424,7 @@ async function saveAddEmployee(event) {
 
 function openEditEmployeeModal(emp) {
     document.getElementById('edit-emp-error').textContent = '';
+    document.getElementById('edit-emp-photo').value = '';
 
     document.getElementById('edit-emp-id').value = emp.id;
 
@@ -393,11 +483,12 @@ async function saveEditEmployee(event) {
 
         status: document.getElementById('edit-emp-status').value
     };
+    const photoFile = document.getElementById('edit-emp-photo').files[0];
 
     saveButton.disabled = true;
 
     try {
-        await api.updateEmployee(employeeId, changes);
+        await api.updateEmployee(employeeId, changes, photoFile);
 
         closeEditEmployeeModal();
 
@@ -567,6 +658,8 @@ document.addEventListener('DOMContentLoaded', async function () {
 
     document.getElementById('filter-status')
         .addEventListener('change', loadDirectory);
+    document.getElementById('filter-position')?.addEventListener('change', loadDirectory);
+    document.getElementById('filter-certification')?.addEventListener('change', loadDirectory);
 
 
     try {

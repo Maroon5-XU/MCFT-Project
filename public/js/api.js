@@ -18,9 +18,6 @@ const fs = firebase.firestore();
 
 fs.settings({ ignoreUndefinedProperties: true });
 
-const bucket = firebase.storage ? firebase.storage() : null;
-
-
 // =========================
 // FIRESTORE HELPERS
 // Collections:
@@ -69,6 +66,24 @@ async function insertOne(collection, values) {
     const ref = await fs.collection(collection).add(data);
 
     return { id: ref.id, ...data };
+}
+
+async function insertOneWithId(collection, id, values) {
+    const data = {
+        ...values,
+        created_at: nowIso()
+    };
+    const ref = fs.collection(collection).doc(id);
+
+    await fs.runTransaction(async transaction => {
+        const snapshot = await transaction.get(ref);
+        if (snapshot.exists) {
+            throw new Error('A record with the same generated ID already exists. Choose a different name.');
+        }
+        transaction.set(ref, data);
+    });
+
+    return { id, ...data };
 }
 
 async function updateOne(collection, id, values) {
@@ -474,6 +489,7 @@ function slugId(text) {
 // =========================
 
 const MAX_EVIDENCE_BYTES = 900 * 1024;
+const MAX_PROFILE_PHOTO_BYTES = 200 * 1024;
 const KEEP_ORIGINAL_BELOW = 400 * 1024;   // small photos are saved untouched
 
 function loadImage(file) {
@@ -487,9 +503,9 @@ function loadImage(file) {
 }
 
 // Redraws the photo smaller and saves it as JPEG until it fits under maxBytes.
-async function compressImage(file, maxBytes) {
+async function compressImage(file, maxBytes, maxDimension = 1600) {
     const img = await loadImage(file);
-    let scale = Math.min(1, 1600 / Math.max(img.width, img.height));
+    let scale = Math.min(1, maxDimension / Math.max(img.width, img.height));
 
     for (let attempt = 0; attempt < 6; attempt++) {
         const width = Math.max(1, Math.round(img.width * scale));
@@ -511,6 +527,26 @@ async function compressImage(file, maxBytes) {
     }
 
     throw new Error('The photo is still too large after compression. Please use a smaller photo.');
+}
+
+async function profilePhotoFields(file) {
+    const contentType = String(file.type || '').toLowerCase();
+    if (!['image/jpeg', 'image/png', 'image/webp'].includes(contentType)) {
+        throw new Error('Profile photo must be a JPG, PNG, or WebP image.');
+    }
+
+    const blob = file.size > MAX_PROFILE_PHOTO_BYTES
+        ? await compressImage(file, MAX_PROFILE_PHOTO_BYTES, 512)
+        : file;
+    if (blob.size > MAX_PROFILE_PHOTO_BYTES) {
+        throw new Error('Profile photo must be 200 KB or smaller.');
+    }
+
+    const bytes = new Uint8Array(await blob.arrayBuffer());
+    return {
+        profile_photo_data: firebase.firestore.Blob.fromUint8Array(bytes),
+        profile_photo_type: blob.type || contentType
+    };
 }
 
 
@@ -816,6 +852,13 @@ const api = {
             );
         }
 
+        if (filters.certification) {
+            const certs = await listAll('certifications');
+            const today = localDateString();
+            const covered = new Set(certs.filter(c => c.verified === true && (!c.expires_on || c.expires_on >= today)).map(c => c.employee_id));
+            rows = rows.filter(e => filters.certification === 'covered' ? covered.has(e.id) : !covered.has(e.id));
+        }
+
         return sortBy(rows, 'full_name').map(e =>
             pick(e, [
                 'id',
@@ -835,7 +878,7 @@ const api = {
     },
 
 
-    async addEmployee(values) {
+    async addEmployee(values, photoFile) {
         const employeeData = employeeWriteData(values);
 
         if (employeeData.employee_no) {
@@ -868,6 +911,10 @@ const api = {
             }
         }
 
+        if (photoFile) {
+            Object.assign(employeeData, await profilePhotoFields(photoFile));
+        }
+
         // No number typed: generate the next one (e.g. 20260001).
         if (!employeeData.employee_no) {
             return addEmployeeWithNumber(employeeData);
@@ -877,7 +924,7 @@ const api = {
     },
 
 
-    async updateEmployee(id, values) {
+    async updateEmployee(id, values, photoFile) {
         const employeeData = employeeWriteData(values);
 
         if (employeeData.employee_no) {
@@ -908,6 +955,10 @@ const api = {
                     'Email ' + employeeData.email + ' is already used.'
                 );
             }
+        }
+
+        if (photoFile) {
+            Object.assign(employeeData, await profilePhotoFields(photoFile));
         }
 
         return updateOne('employees', id, employeeData);
@@ -1025,7 +1076,9 @@ async deleteEmployee(id) {
                     'expires_on',
                     'verified',
                     'evidence_url',
-                    'evidence_file_id'
+                    'evidence_file_id',
+                    'needs_action',
+                    'action_note'
                 ]),
 
                 ...programFields(c, programs),
@@ -1040,6 +1093,55 @@ async deleteEmployee(id) {
         };
     },
 
+    async getMyCertifications() {
+        const user = auth.currentUser;
+        if (!user) throw new Error('You must be signed in.');
+
+        const access = await getOne('user_access', user.uid);
+        if (access.role !== 'employee' || !access.employee_id) {
+            throw new Error('This account is not linked to an employee record.');
+        }
+
+        const [employee, certifications, programRows, skillRows] = await Promise.all([
+            getOne('employees', access.employee_id),
+            listWhere('certifications', 'employee_id', access.employee_id),
+            listAll('training_programs'),
+            listAll('skills')
+        ]);
+        const programs = withSkillNames(programRows, skillRows);
+
+        return {
+            employee: {
+                ...employee,
+                full_name: employee.full_name
+                    || [employee.first_name, employee.last_name].filter(Boolean).join(' ')
+                    || access.employee_no
+                    || 'Employee'
+            },
+            certifications: sortBy(
+                certifications.map(cert => ({ ...cert, ...programFields(cert, programs) })),
+                'expires_on'
+            )
+        };
+    },
+
+    async setCertificationNeedsAction(id, note) {
+        const actionNote = String(note || '').trim();
+        if (!actionNote) throw new Error('Add a note for the employee.');
+        if (actionNote.length > 500) throw new Error('The action note must be 500 characters or fewer.');
+
+        return updateOne('certifications', id, {
+            needs_action: true,
+            action_note: actionNote
+        });
+    },
+
+    async clearCertificationNeedsAction(id) {
+        return updateOne('certifications', id, {
+            needs_action: false,
+            action_note: ''
+        });
+    },
 
     // "file" is optional. When given, it replaces the current evidence file.
     async updateCertification(id, values, file) {
@@ -1126,6 +1228,78 @@ async deleteEmployee(id) {
         return created;
     },
 
+    async updateMyProfile(values, photoFile) {
+        const user = auth.currentUser;
+        if (!user) throw new Error('You must be signed in.');
+        const allowed = {
+            firstName: String(values.firstName || '').trim(),
+            lastName: String(values.lastName || '').trim()
+        };
+        if (!allowed.firstName || !allowed.lastName) throw new Error('First and last name are required.');
+
+        if (photoFile) {
+            Object.assign(allowed, await profilePhotoFields(photoFile));
+        }
+
+        await fs.collection('user_access').doc(user.uid).set({
+            ...allowed,
+            ...(photoFile ? { photo_url: firebase.firestore.FieldValue.delete() } : {}),
+            updated_at: nowIso()
+        }, { merge: true });
+        return { ...allowed, ...(photoFile ? { photo_url: null } : {}) };
+    },
+
+    async removeMyProfilePhoto(values) {
+        const user = auth.currentUser;
+        if (!user) throw new Error('You must be signed in.');
+        const allowed = {
+            firstName: String(values.firstName || '').trim(),
+            lastName: String(values.lastName || '').trim()
+        };
+        if (!allowed.firstName || !allowed.lastName) throw new Error('First and last names are required.');
+
+        await fs.collection('user_access').doc(user.uid).set({
+            ...allowed,
+            profile_photo_data: firebase.firestore.FieldValue.delete(),
+            profile_photo_type: firebase.firestore.FieldValue.delete(),
+            photo_url: firebase.firestore.FieldValue.delete(),
+            updated_at: nowIso()
+        }, { merge: true });
+        return {
+            ...allowed,
+            profile_photo_data: null,
+            profile_photo_type: null,
+            photo_url: null
+        };
+    },
+
+    async getManagerReportData() {
+        await loadOrgLookups();
+        const [employeeRows, certs, skills, programs, training] = await Promise.all([
+            listAll('employees'), listAll('certifications'), listAll('skills'),
+            listAll('training_programs'), listAll('training_records')
+        ]);
+        const employees = employeeRows.map(normalizeEmployee);
+        const today = localDateString();
+        const in30 = localDateString(30);
+        const active = employees.filter(e => e.status === 'Active');
+        const certsByEmployee = new Map();
+        certs.forEach(c => {
+            if (!certsByEmployee.has(c.employee_id)) certsByEmployee.set(c.employee_id, []);
+            certsByEmployee.get(c.employee_id).push(c);
+        });
+        const withoutCerts = active.filter(e => !(certsByEmployee.get(e.id) || []).some(c => c.verified === true && (!c.expires_on || c.expires_on >= today)));
+        const expiring = certs.filter(c => c.expires_on && c.expires_on >= today && c.expires_on <= in30);
+        const expired = certs.filter(c => c.expires_on && c.expires_on < today);
+        const pending = certs.filter(c => c.verified !== true);
+        const departmentRows = [...new Set(active.map(e => e.department || 'Unassigned'))].map(name => {
+            const members = active.filter(e => (e.department || 'Unassigned') === name);
+            const covered = members.filter(e => !(withoutCerts.some(x => x.id === e.id))).length;
+            return { name, employees: members.length, certified: covered, coverage: percent(covered, members.length) };
+        });
+        return { employees, active, certs, skills, programs, training, withoutCerts, expiring, expired, pending, departmentRows };
+    },
+
     async getSkills() {
         return sortBy(await listAll('skills'), 'name');
     },
@@ -1194,25 +1368,33 @@ async deleteEmployee(id) {
     },
 
     async addSkill(name) {
-        const existing = await listWhere('skills', 'name', name);
+        const normalizedName = String(name || '').trim();
+        if (!normalizedName) throw new Error('Skill name is required.');
+        const id = slugId(normalizedName);
+        if (!id) throw new Error('Skill name must contain letters or numbers.');
 
-        if (existing.length) {
+        const existing = await listAll('skills');
+        if (existing.some(skill => String(skill.name || '').trim().toLowerCase() === normalizedName.toLowerCase())) {
             throw new Error('That skill already exists.');
         }
 
-        return insertOne('skills', { name });
+        return insertOneWithId('skills', id, { name: normalizedName });
     },
 
     async addTrainingProgram(skillId, name) {
-        await getOne('skills', skillId);   // the skill must exist
+        const normalizedName = String(name || '').trim();
+        if (!normalizedName) throw new Error('Training program name is required.');
+        const skill = await getOne('skills', skillId);
+        const id = slugId(`${skill.name} ${normalizedName}`);
+        if (!id) throw new Error('Training program name must contain letters or numbers.');
 
         const existing = await listWhere('training_programs', 'skill_id', skillId);
 
-        if (existing.some(p => p.name.toLowerCase() === name.toLowerCase())) {
+        if (existing.some(p => String(p.name || '').trim().toLowerCase() === normalizedName.toLowerCase())) {
             throw new Error('That training program already exists for this skill.');
         }
 
-        return insertOne('training_programs', { skill_id: skillId, name });
+        return insertOneWithId('training_programs', id, { skill_id: skillId, name: normalizedName });
     },
 
 
@@ -1220,6 +1402,22 @@ async deleteEmployee(id) {
     // CERTIFICATION EVIDENCE
     // Firestore Blob (collection: certification_files)
     // =========================
+
+    async getEvidenceFile(fileId) {
+        const snapshot = await fs.collection('certification_files').doc(fileId).get();
+        if (!snapshot.exists) throw new Error('The evidence file was not found.');
+
+        const file = snapshot.data();
+        if (!file.data || typeof file.data.toUint8Array !== 'function') {
+            throw new Error('The evidence file has invalid data.');
+        }
+
+        return {
+            fileName: file.file_name || 'evidence',
+            contentType: file.content_type || 'application/octet-stream',
+            bytes: file.data.toUint8Array()
+        };
+    },
 
     // Saves the file into Firestore (certification_files) and returns its id.
     async saveEvidenceFile(employeeId, file) {
@@ -1272,14 +1470,8 @@ async function viewEvidence(fileId) {
     const tab = window.open('', '_blank');
 
     try {
-        const snapshot = await fs.collection('certification_files').doc(fileId).get();
-
-        if (!snapshot.exists) {
-            throw new Error('The evidence file was not found.');
-        }
-
-        const file = snapshot.data();
-        const blob = new Blob([file.data.toUint8Array()], { type: file.content_type });
+        const file = await api.getEvidenceFile(fileId);
+        const blob = new Blob([file.bytes], { type: file.contentType });
         const url = URL.createObjectURL(blob);
 
         if (tab) {
@@ -1288,7 +1480,7 @@ async function viewEvidence(fileId) {
             // Pop-up blocked: download the file instead.
             const link = document.createElement('a');
             link.href = url;
-            link.download = file.file_name || 'evidence';
+            link.download = file.fileName;
             link.click();
         }
 

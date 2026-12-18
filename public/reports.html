@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Manager Reports | MCFT</title><link rel="stylesheet" href="css/styles.css">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet"></head><body>
+<aside class="sidebar"><nav class="navigation"><img class="brand-mark" src="img/MCFT_Logo_Marque_FullColour_RGB.webp" alt="MCFT Logo">
+<ul>
+<li><a href="index.html" class="nav-link" title="Dashboard"><i data-lucide="layout-dashboard"></i></a></li>
+<li><a href="employees.html" class="nav-link" title="Employees"><i data-lucide="users"></i></a></li>
+<li><a href="certifications.html" class="nav-link" title="Certifications"><i data-lucide="award"></i></a></li>
+<li><a href="skills.html" class="nav-link " title="Skills"><i data-lucide="brain"></i></a></li>
+<li><a href="reports.html" class="nav-link active" title="Reports"><i data-lucide="file-chart-column"></i></a></li>
+</ul><div class="sidebar-bottom"><a href="settings.html" class="nav-link" title="Settings"><i data-lucide="settings"></i></a></div></nav></aside>
+<main class="main-content"><header class="topbar"><div class="page-heading"><h1>Manager Reports</h1><p>Monitor workforce readiness, certification compliance, and competency coverage.</p></div>
+<div class="header-actions"><div class="user-profile" id="user-profile"><div class="user-avatar" id="user-avatar" role="img" aria-label="Profile initials">U</div><div class="user-info"><h4 id="user-name">User</h4><span id="user-role">Manager</span></div></div>
+<button class="logout-btn" id="logout-button" title="Logout"><i data-lucide="log-out"></i></button></div></header>
+<section class="dashboard-content"><section class="panel"><div class="panel-header"><div><h3>Manager Overview</h3><p class="panel-subtext">Operational indicators for workforce readiness and competency compliance.</p><div class="report-clock-card"><div class="report-clock-date"><i data-lucide="calendar-days" aria-hidden="true"></i><time id="report-current-date"></time></div><div class="report-clock-time"><i data-lucide="clock-3" aria-hidden="true"></i><time id="report-current-time"></time></div><div class="report-clock-meta"><span class="report-clock-zone">ASIA/MANILA</span><span id="report-clock-status" class="report-clock-status is-loading" role="status">Connecting to WorldTimeAPI</span></div></div></div><div class="panel-actions-group"><button class="table-btn" id="reports-export" title="Download the complete daily report as a PDF">Export PDF</button><button class="table-btn" onclick="window.print()">Print</button></div></div>
+<div class="summary-grid report-summary">
+<div class="summary-card"><p>Active Employees</p><h2 id="r-active">—</h2><span>Current workforce</span></div>
+<div class="summary-card"><p>Without Valid Certificates</p><h2 id="r-no-cert">—</h2><span>Needs competency follow-up</span></div>
+<div class="summary-card"><p>Expiring in 30 Days</p><h2 id="r-expiring">—</h2><span>Renewal planning</span></div>
+<div class="summary-card"><p>Expired Certificates</p><h2 id="r-expired">—</h2><span>Compliance risk</span></div>
+<div class="summary-card"><p>Pending Verification</p><h2 id="r-pending">—</h2><span>Requires review</span></div>
+<div class="summary-card"><p>Skills in Catalog</p><h2 id="r-skills">—</h2><span>Defined competencies</span></div></div></section>
+<section class="panel"><div class="panel-header"><div><h3>Certification Coverage by Department</h3><p class="panel-subtext">Share of active employees with at least one verified, unexpired certification.</p></div></div><div class="table-container"><table><thead><tr><th>Department</th><th>Employees</th><th>Certified</th><th>Coverage</th></tr></thead><tbody id="department-report-rows"></tbody></table></div></section>
+<section class="panel"><div class="panel-header"><div><h3>Employees Requiring Certification Follow-up</h3><p class="panel-subtext">Active employees with no verified, unexpired certification.</p></div><div class="report-filter-controls"><select id="report-department-filter" aria-label="Filter follow-up employees by department"><option value="">All Departments</option></select><input id="report-search" class="catalog-search" placeholder="Search employee or department" aria-label="Search follow-up employees"></div></div><div class="table-container"><table><thead><tr><th>Employee No.</th><th>Employee</th><th>Department</th><th>Position</th><th>Status</th></tr></thead><tbody id="no-cert-rows"></tbody></table></div></section>
+<section class="panel"><div class="panel-header"><div><h3>Certifications Expiring on Selected Date</h3><p class="panel-subtext" id="expiration-date-summary" aria-live="polite">Select a date to view matching certifications.</p></div><div class="report-filter-controls"><label class="report-date-label" for="expiration-date-filter">Expiration date</label><input type="date" id="expiration-date-filter" class="report-date-input" aria-label="Select expiration date"></div></div><div class="table-container"><table><thead><tr><th>Employee</th><th>Department</th><th>Certificate</th><th>Issuer</th><th>Expiration Date</th><th>Verification</th></tr></thead><tbody id="expiration-date-rows"></tbody></table></div></section>
+<section class="panel"><div class="panel-header"><div><h3>Certification Exceptions</h3><p class="panel-subtext">Expiring, expired, and unverified records requiring manager attention.</p></div><div class="report-filter-controls"><select id="exception-department-filter" aria-label="Filter exceptions by department"><option value="">All Departments</option></select><select id="exception-filter" aria-label="Filter exception type"><option value="all">All Exceptions</option><option value="expiring">Expiring</option><option value="expired">Expired</option><option value="pending">Pending Verification</option></select><input id="exception-search" class="catalog-search" placeholder="Search employee or certificate" aria-label="Search certification exceptions"></div></div><div class="table-container"><table><thead><tr><th>Employee</th><th>Certificate</th><th>Issuer</th><th>Expiration</th><th>Validity</th><th>Verification</th></tr></thead><tbody id="exception-rows"></tbody></table></div></section>
+<section class="panel"><div class="panel-header"><h3>Other Manager Alerts</h3></div><div class="report-alerts" id="report-alerts"></div></section></section></main>
+<script src="https://unpkg.com/lucide@1.84.0/dist/umd/lucide.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-storage-compat.js"></script>
+<script src="js/api.js"></script><script src="js/session.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.2/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.4/jspdf.plugin.autotable.min.js"></script>
+<script src="js/admin-pages.js"></script>
+<script>lucide.createIcons();</script></body></html>

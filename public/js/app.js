@@ -50,6 +50,56 @@ async function loadSummaryCards() {
         showText('employees-note', 'Error: ' + error.message);
     }
 }
+
+const dashboardEmployeePhotoUrls = [];
+
+function clearDashboardEmployeePhotoUrls() {
+    dashboardEmployeePhotoUrls.forEach(photoUrl => URL.revokeObjectURL(photoUrl));
+    dashboardEmployeePhotoUrls.length = 0;
+}
+
+function setDashboardEmployeeInitials(employee, avatar) {
+    const nameParts = `${employee.first_name || ''} ${employee.last_name || ''}`
+        .trim()
+        .split(/\s+/)
+        .filter(Boolean);
+    if (nameParts.length === 0 && employee.full_name) {
+        nameParts.push(...employee.full_name.trim().split(/\s+/).filter(Boolean));
+    }
+
+    avatar.replaceChildren(document.createTextNode(
+        nameParts.slice(0, 2).map(part => part.charAt(0)).join('').toUpperCase() || 'E'
+    ));
+    avatar.setAttribute('aria-label', `${employee.full_name || 'Employee'} profile initials`);
+}
+
+function renderDashboardEmployeePhotos(employees, tbody) {
+    employees.forEach((employee, index) => {
+        const avatar = tbody.rows[index]?.querySelector('.dashboard-employee-avatar');
+        if (!avatar) return;
+
+        setDashboardEmployeeInitials(employee, avatar);
+        const photoData = employee.profile_photo_data;
+        if (!photoData || typeof photoData.toUint8Array !== 'function') return;
+
+        const photoUrl = URL.createObjectURL(new Blob([photoData.toUint8Array()], {
+            type: employee.profile_photo_type || 'image/jpeg'
+        }));
+        dashboardEmployeePhotoUrls.push(photoUrl);
+
+        const image = document.createElement('img');
+        image.alt = '';
+        image.onerror = () => {
+            if (image.parentElement !== avatar) return;
+            URL.revokeObjectURL(photoUrl);
+            setDashboardEmployeeInitials(employee, avatar);
+        };
+        image.src = photoUrl;
+        avatar.replaceChildren(image);
+        avatar.setAttribute('aria-label', `${employee.full_name || 'Employee'} profile picture`);
+    });
+}
+
 async function loadEmployees(searchText) {
     const tbody = document.getElementById('employee-rows');
     if (!tbody) {
@@ -65,7 +115,8 @@ async function loadEmployees(searchText) {
         })).slice(0, 10);
 
         if (employees.length === 0) {
-            tbody.innerHTML = '<tr><td colspan="5">No employees found</td></tr>';
+            clearDashboardEmployeePhotoUrls();
+            tbody.innerHTML = '<tr><td colspan="4">No employees found</td></tr>';
             return;
         }
 
@@ -74,16 +125,22 @@ async function loadEmployees(searchText) {
             const badgeClass = emp.status === 'Active' ? 'status active-status' : 'status inactive-status';
             rowsHtml +=
                 '<tr>' +
-                    '<td>' + makeSafe(emp.full_name) + '</td>' +
+                    '<td><span class="dashboard-employee-identity">' +
+                        '<span class="dashboard-employee-avatar" role="img"></span>' +
+                        '<span>' + makeSafe(emp.full_name) + '</span>' +
+                    '</span></td>' +
                     '<td>' + makeSafe(emp.department) + '</td>' +
-                    '<td>' + makeSafe(emp.position) + '</td>' +
                     '<td><span class="' + badgeClass + '">' + makeSafe(emp.status) + '</span></td>' +
                     '<td><a href="employees.html?id=' + encodeURIComponent(emp.id) + '">View</a></td>' +
                 '</tr>';
         }
+
+        clearDashboardEmployeePhotoUrls();
         tbody.innerHTML = rowsHtml;
+        renderDashboardEmployeePhotos(employees, tbody);
     } catch (error) {
-        tbody.innerHTML = '<tr><td colspan="5">Error: ' + makeSafe(error.message) + '</td></tr>';
+        clearDashboardEmployeePhotoUrls();
+        tbody.innerHTML = '<tr><td colspan="4">Error: ' + makeSafe(error.message) + '</td></tr>';
     }
 }
 
@@ -110,9 +167,13 @@ const QUICK_ACTIONS = {
             { name: 'email',       label: 'Email',           type: 'email' },
             { name: 'department_id', label: 'Department',   type: 'department', required: true },
             { name: 'position_id',   label: 'Position',     type: 'position', required: true },
-            { name: 'status',      label: 'Status',          type: 'select', options: ['Active', 'Inactive', 'Terminated'], required: true }
+            { name: 'status',      label: 'Status',          type: 'select', options: ['Active', 'Inactive', 'Terminated'], required: true },
+            { name: 'profile_photo', label: 'Profile photo (JPG, PNG, or WebP; max 200 KB)', type: 'file', accept: '.jpg,.jpeg,.png,.webp' }
         ],
-        save: function (values) { return api.addEmployee(values); }
+        save: function (values) {
+            const { profile_photo, ...employeeValues } = values;
+            return api.addEmployee(employeeValues, profile_photo);
+        }
     },
 
     'add-certification': {
@@ -171,7 +232,8 @@ function buildFieldHtml(field, employees, lookups) {
     } else if (field.type === 'skill' || field.type === 'program') {
         input = '<select id="' + id + '"></select>';
     } else if (field.type === 'file') {
-        input = '<input id="' + id + '" type="file" accept=".pdf,.png,.jpg,.jpeg,.webp">';
+        input = '<input id="' + id + '" type="file" accept="' +
+            makeSafe(field.accept || '.pdf,.png,.jpg,.jpeg,.webp') + '">';
     } else {
         input = '<input id="' + id + '" type="' + field.type + '">';
     }

@@ -31,6 +31,8 @@
                         <i data-lucide="award"></i>
                     </a>
                 </li>
+                <li><a href="skills.html" class="nav-link" title="Skills" data-tooltip="Skills"><i data-lucide="brain"></i></a></li>
+                <li><a href="reports.html" class="nav-link" title="Reports" data-tooltip="Reports"><i data-lucide="file-chart-column"></i></a></li>
             </ul>
 
             <div class="sidebar-bottom">
@@ -56,7 +58,7 @@
                 </div>
 
                 <div class="user-profile" id="user-profile">
-                    <img id="user-avatar" src="img/profile.jpg" alt="User Profile">
+                    <div class="user-avatar" id="user-avatar" role="img" aria-label="Profile initials">U</div>
                     <div class="user-info">
                         <h4 id="user-name">Admin Name</h4>
                         <span id="user-role">HR Manager</span>
@@ -116,14 +118,21 @@
                             <option value="">All Departments</option>
                         </select>
 
+                        <select id="filter-position"><option value="">All Positions</option></select>
+
                         <select id="filter-status">
                             <option value="">All Statuses</option>
                             <option value="Active">Active</option>
                             <option value="Inactive">Inactive</option>
                         </select>
+                        <select id="filter-certification">
+                            <option value="">All Certification Coverage</option>
+                            <option value="covered">Has Valid Certification</option>
+                            <option value="missing">No Valid Certification</option>
+                        </select>
                     </div>
 
-                    <div class="table-container">
+                    <div class="table-container employee-directory-table">
                         <table>
                             <thead>
                                 <tr>
@@ -132,12 +141,11 @@
                                     <th>Department</th>
                                     <th>Position</th>
                                     <th>Status</th>
-                                    <th>Actions</th>
                                 </tr>
                             </thead>
                             <tbody id="emp-directory-rows">
                                 <tr>
-                                    <td colspan="6">Loading employees...</td>
+                                    <td colspan="5">Loading employees...</td>
                                 </tr>
                             </tbody>
                         </table>
@@ -149,16 +157,19 @@
                     <div class="empty-profile-state" id="profile-empty-state">
                         <i data-lucide="id-card"></i>
                         <h4>Select an Employee</h4>
-                        <p>Click <strong>Profile</strong> on any employee row to view or manage their details and
-                            certifications.</p>
+                        <p>Select any employee row to view or manage their details and certifications.</p>
                     </div>
 
                     <div id="profile-loaded-state" style="display: none;">
                         <div class="profile-banner">
-                            <div>
-                                <span class="emp-no-tag" id="prof-emp-no">EMP-000</span>
-                                <h2 id="prof-full-name">Employee Name</h2>
-                                <p id="prof-role-dept">Position · Department</p>
+                            <div class="profile-banner-identity">
+                                <div class="employee-profile-avatar" id="prof-employee-photo" role="img"
+                                    aria-label="Employee profile initials">E</div>
+                                <div>
+                                    <span class="emp-no-tag" id="prof-emp-no">EMP-000</span>
+                                    <h2 id="prof-full-name">Employee Name</h2>
+                                    <p id="prof-role-dept">Position · Department</p>
+                                </div>
                             </div>
                             <div class="profile-banner-actions">
                                 <span class="status active-status" id="prof-status-badge">Active</span>
@@ -179,6 +190,13 @@
                             <div id="prof-certs-list" class="record-list">
                                 <span class="muted-text">No certifications recorded yet.</span>
                             </div>
+                        </div>
+
+                        <div class="employee-profile-danger-zone">
+                            <span>Delete this employee record</span>
+                            <button type="button" class="table-btn employee-delete-btn" id="btn-delete-employee">
+                                Delete Employee
+                            </button>
                         </div>
 
                     </div>
@@ -218,6 +236,11 @@
                 <label>
                     <span>Last Name *</span>
                     <input type="text" id="add-emp-last-name" maxlength="150" placeholder="e.g. Dela Cruz" required>
+                </label>
+
+                <label>
+                    <span>Profile photo (JPG, PNG, or WebP; max 200 KB)</span>
+                    <input type="file" id="add-emp-photo" accept="image/jpeg,image/png,image/webp">
                 </label>
 
                 <label>
@@ -280,6 +303,11 @@
                 <label>
                     <span>Last Name *</span>
                     <input type="text" id="edit-emp-last-name" maxlength="150" required>
+                </label>
+
+                <label>
+                    <span>Profile photo (JPG, PNG, or WebP; max 200 KB)</span>
+                    <input type="file" id="edit-emp-photo" accept="image/jpeg,image/png,image/webp">
                 </label>
 
                 <label>
