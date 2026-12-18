@@ -24,6 +24,103 @@
     object-fit: contain;
 }
 
+.settings-access {
+    max-width: 900px;
+    margin: 32px auto;
+}
+
+.settings-access-header {
+    margin-bottom: 22px;
+}
+
+.settings-access-header h2 {
+    margin: 0;
+    color: var(--ink);
+    font-size: 20px;
+}
+
+.settings-access-header p {
+    margin: 6px 0 0;
+    color: var(--muted);
+    font-size: 13px;
+}
+
+.settings-access-header .settings-access-eyebrow {
+    margin: 0 0 6px;
+    color: var(--pink);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+}
+
+.settings-access-form {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px;
+}
+
+.settings-access-field {
+    display: flex;
+    min-width: 0;
+    flex-direction: column;
+    gap: 7px;
+    color: var(--ink);
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.settings-access-field input,
+.settings-access-field select {
+    width: 100%;
+    min-height: 42px;
+    padding: 9px 11px;
+    border: 1px solid var(--line);
+    border-radius: 9px;
+    background: #fff;
+    color: var(--ink);
+    font: inherit;
+    font-weight: 400;
+}
+
+.settings-access-field input:focus,
+.settings-access-field select:focus {
+    border-color: var(--pink);
+    outline: 2px solid color-mix(in srgb, var(--pink) 20%, transparent);
+}
+
+.settings-access-field small {
+    color: var(--muted);
+    font-size: 11px;
+    font-weight: 400;
+    line-height: 1.5;
+}
+
+.settings-access-message,
+.settings-access-actions {
+    grid-column: 1 / -1;
+    margin: 0;
+}
+
+.settings-access-message {
+    color: #b42318;
+    font-size: 13px;
+}
+
+.settings-access-message.is-success {
+    color: #18794e;
+}
+
+.settings-access-actions {
+    display: flex;
+    justify-content: flex-end;
+}
+
+.settings-access-actions button:disabled {
+    cursor: wait;
+    opacity: 0.65;
+}
+
 @media (max-width: 600px) {
     .settings-empty-state {
         min-height: calc(100vh - 220px);
@@ -34,5 +131,14 @@
     .settings-empty-state img {
         width: min(260px, 76vw);
         max-height: 32vh;
+    }
+
+    .settings-access {
+        margin: 22px 0;
+    }
+
+    .settings-access-form {
+        grid-template-columns: 1fr;
+        gap: 14px;
     }
 }

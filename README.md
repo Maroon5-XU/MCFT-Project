@@ -12,7 +12,7 @@ Firebase-backed web application for employee records, certification compliance, 
 - `settings.html` — account and access settings
 
 ## Run
-Serve the `public` directory with Firebase Hosting or a local static web server. Configure the Firebase project in `public/js/api.js` and deploy the Firestore rules from this repository. Deploy the Storage rules only if your project still uses Firebase Storage for other features.
+Serve the `public` directory with a local static web server. Configure the Firebase project in `public/js/api.js` and deploy the Firestore rules from this repository. Deploy the Storage rules only if your project still uses Firebase Storage for other features.
 
 ## Data collections
 `employees`, `certifications`, `user_access`, `skills`, `training_programs`, `departments`, `positions`, and `certification_files`. Manager reports also read `training_records` if that collection is used by the deployment.

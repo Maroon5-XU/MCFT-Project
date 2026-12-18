@@ -385,9 +385,17 @@ const access = {
             .update(values);
     },
 
-    async invite(email, role, employeeNo) {
+    async invite(email, password, role, employeeNo) {
         if (!['employee', 'manager'].includes(role)) {
             throw new Error('Unknown access level.');
+        }
+
+        const normalizedEmail = String(email || '').trim();
+        if (!normalizedEmail) {
+            throw new Error('Email is required.');
+        }
+        if (typeof password !== 'string' || password.length < 6) {
+            throw new Error('Password must be at least 6 characters.');
         }
 
         const employee = role === 'employee'
@@ -400,41 +408,40 @@ const access = {
             firebase.apps.find(app => app.name === 'invite') ||
             firebase.initializeApp(firebaseConfig, 'invite');
 
-        const bytes = crypto.getRandomValues(new Uint8Array(24));
-
-        const tempPassword = btoa(
-            String.fromCharCode(...bytes)
-        );
-
-        let uid;
+        const secondaryAuth = secondary.auth();
+        let credential;
 
         try {
-            const credential = await secondary.auth()
-                .createUserWithEmailAndPassword(email, tempPassword);
-
-            uid = credential.user.uid;
-
+            credential = await secondaryAuth
+                .createUserWithEmailAndPassword(normalizedEmail, password);
+            await fs.collection('user_access').doc(credential.user.uid).set({
+                email: normalizedEmail,
+                role,
+                employee_no: employee ? employee.employee_no : null,
+                employee_id: employee ? employee.id : null,
+                created_at: nowIso()
+            });
         } catch (error) {
+            if (credential?.user) {
+                try {
+                    await credential.user.delete();
+                } catch (cleanupError) {
+                    throw new Error(
+                        `Could not save access for ${normalizedEmail}: ${authMessage(error)} ` +
+                        `The new authentication account could not be removed: ${authMessage(cleanupError)}. ` +
+                        'Check Firebase Console to complete or remove that account.'
+                    );
+                }
+            }
             throw new Error(authMessage(error));
-
         } finally {
-            await secondary.auth().signOut().catch(() => {});
+            await secondaryAuth.signOut().catch(error => {
+                console.error('Could not sign out the secondary Firebase account:', error.message);
+            });
         }
 
-        await fs.collection('user_access').doc(uid).set({
-            email,
-            role,
-            employee_no: employee ? employee.employee_no : null,
-            employee_id: employee ? employee.id : null,
-            created_at: nowIso()
-        });
-
-        await auth.sendPasswordResetEmail(email, {
-            url: passwordPageUrl()
-        });
-
         return {
-            message: 'Account created. A link to set a password was sent to ' + email + '.'
+            message: `Account for ${normalizedEmail} created with ${role} access.`
         };
     }
 };

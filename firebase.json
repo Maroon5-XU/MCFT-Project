@@ -1,8 +1,4 @@
 {
   "firestore": { "rules": "firestore.rules" },
-  "storage": { "rules": "storage.rules" },
-  "hosting": {
-    "public": "public",
-    "ignore": ["firebase.json", "**/.*"]
-  }
+  "storage": { "rules": "storage.rules" }
 }

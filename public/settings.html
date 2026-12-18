@@ -68,6 +68,51 @@
             <h2 id="settings-empty-title">nothing to see here yet!</h2>
             <img src="img/MCFT%20CHARACTER%20GIF.gif" alt="Animated MCFT character">
         </section>
+
+        <section class="settings-access panel" id="developer-tools" aria-labelledby="developer-tools-title" hidden>
+            <header class="settings-access-header">
+                <div>
+                    <p class="settings-access-eyebrow">Administrator only</p>
+                    <h2 id="developer-tools-title">Developer tools · Add user access</h2>
+                    <p>Create a manager or employee login. Employee access requires an existing employee record.</p>
+                </div>
+            </header>
+
+            <form class="settings-access-form" id="add-user-access-form">
+                <label class="settings-access-field" for="new-user-email">
+                    Email
+                    <input id="new-user-email" name="email" type="email" autocomplete="email" required>
+                </label>
+
+                <label class="settings-access-field" for="new-user-password">
+                    Initial password
+                    <input id="new-user-password" name="password" type="password" autocomplete="new-password"
+                        minlength="6" required>
+                    <small>At least 6 characters. Share it securely; the user can change it using Forgot password.</small>
+                </label>
+
+                <label class="settings-access-field" for="new-user-role">
+                    Access role
+                    <select id="new-user-role" name="role" required>
+                        <option value="">Choose a role...</option>
+                        <option value="manager">Manager</option>
+                        <option value="employee">Employee</option>
+                    </select>
+                </label>
+
+                <label class="settings-access-field" id="employee-access-field" for="new-user-employee-no" hidden>
+                    Employee number
+                    <input id="new-user-employee-no" name="employeeNo" type="text" autocomplete="off">
+                    <small>Must match an existing employee record.</small>
+                </label>
+
+                <p class="settings-access-message" id="add-user-access-message" role="status" aria-live="polite" hidden></p>
+
+                <div class="settings-access-actions">
+                    <button class="primary-pill-btn" id="add-user-access-submit" type="submit">Create account</button>
+                </div>
+            </form>
+        </section>
     </main>
     <script src="https://unpkg.com/lucide@1.84.0/dist/umd/lucide.js"></script>
     <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>

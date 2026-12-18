@@ -12,7 +12,10 @@
    Deploy `storage.rules` only if your project still uses Firebase Storage for other features.
 6. **First administrator**: create your login in Authentication > Users, sign in to the app once
    (this creates `user_access/{your uid}` with role `disabled`), then in Firestore change that
-   document's `role` field to `administrator`. After that, invite and manage everyone from Settings.
+   document's `role` field to `administrator`. Administrators can create manager and employee
+   accounts from the Developer tools section at the bottom of Settings. Employee accounts must be
+   linked to an existing employee number. To create another administrator, assign the role directly
+   in Firestore.
 
 ## Collections
 

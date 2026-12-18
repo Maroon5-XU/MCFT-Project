@@ -168,7 +168,7 @@ const QUICK_ACTIONS = {
             { name: 'department_id', label: 'Department',   type: 'department', required: true },
             { name: 'position_id',   label: 'Position',     type: 'position', required: true },
             { name: 'status',      label: 'Status',          type: 'select', options: ['Active', 'Inactive', 'Terminated'], required: true },
-            { name: 'profile_photo', label: 'Profile photo (JPG, PNG, or WebP; max 200 KB)', type: 'file', accept: '.jpg,.jpeg,.png,.webp' }
+            { name: 'profile_photo', label: 'Profile photo (JPG, PNG, or WebP; max 200 KB)', type: 'file', accept: '.jpg,.jpeg,.png,.webp,' }
         ],
         save: function (values) {
             const { profile_photo, ...employeeValues } = values;
