@@ -128,6 +128,27 @@
     display: none;
 }
 
+.employee-action-feedback {
+    margin: 0;
+    color: var(--green);
+    font-size: 12px;
+}
+
+.employee-action-done {
+    margin-top: 8px;
+}
+
+.employee-action-completion-error {
+    margin: 8px 0 0;
+    color: var(--red);
+    font-size: 12px;
+}
+
+.employee-action-completion-error[hidden],
+.employee-action-feedback[hidden] {
+    display: none;
+}
+
 .mcft-modal.employee-certification-modal {
     width: min(1120px, calc(100vw - 32px));
     max-width: 1120px;

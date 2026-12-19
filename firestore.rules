@@ -15,6 +15,12 @@ service cloud.firestore {
         && get(accessDoc()).data.role == 'employee'
         && get(accessDoc()).data.employee_id == employeeId;
     }
+    function certificationDoc(certificationId) {
+      return /databases/$(database)/documents/certifications/$(certificationId);
+    }
+    function notificationDoc(notificationId) {
+      return /databases/$(database)/documents/notifications/$(notificationId);
+    }
 
     // One document per login. A new login may only register itself with no access;
     // administrators assign roles. Nobody can promote an account to administrator
@@ -90,7 +96,77 @@ service cloud.firestore {
                     && (!request.resource.data.keys().hasAny(['evidence_url'])
                         || request.resource.data.evidence_url == null
                         || request.resource.data.evidence_url is string);
+      allow update: if isEmployeeFor(resource.data.employee_id)
+                    && request.resource.data.employee_id == resource.data.employee_id
+                    && resource.data.needs_action == true
+                    && request.resource.data.needs_action == false
+                    && request.resource.data.action_note == ''
+                    && request.resource.data.employee_action_done == true
+                    && request.resource.data.employee_action_done_at is string
+                    && request.resource.data.employee_action_notification_id is string
+                    && request.resource.data.updated_at is string
+                    && request.resource.data.diff(resource.data).affectedKeys()
+                      .hasOnly([
+                        'needs_action',
+                        'action_note',
+                        'employee_action_done',
+                        'employee_action_done_at',
+                        'employee_action_notification_id',
+                        'updated_at'
+                      ])
+                    && existsAfter(notificationDoc(
+                      request.resource.data.employee_action_notification_id
+                    ))
+                    && getAfter(notificationDoc(
+                      request.resource.data.employee_action_notification_id
+                    )).data.type == 'employee_action_done'
+                    && getAfter(notificationDoc(
+                      request.resource.data.employee_action_notification_id
+                    )).data.certification_id == certificationId
+                    && getAfter(notificationDoc(
+                      request.resource.data.employee_action_notification_id
+                    )).data.employee_id == resource.data.employee_id;
       allow write: if isStaff();
+    }
+
+    match /notifications/{notificationId} {
+      allow read: if isStaff();
+      allow create: if request.resource.data.keys().hasOnly([
+                      'type',
+                      'certification_id',
+                      'certification_name',
+                      'employee_id',
+                      'action_note',
+                      'read',
+                      'created_at'
+                    ])
+                    && isEmployeeFor(request.resource.data.employee_id)
+                    && request.resource.data.type == 'employee_action_done'
+                    && request.resource.data.certification_id is string
+                    && request.resource.data.certification_name is string
+                    && request.resource.data.action_note is string
+                    && request.resource.data.read == false
+                    && request.resource.data.created_at is string
+                    && exists(certificationDoc(request.resource.data.certification_id))
+                    && get(certificationDoc(request.resource.data.certification_id))
+                      .data.employee_id == request.resource.data.employee_id
+                    && get(certificationDoc(request.resource.data.certification_id))
+                      .data.needs_action == true
+                    && get(certificationDoc(request.resource.data.certification_id))
+                      .data.name == request.resource.data.certification_name
+                    && get(certificationDoc(request.resource.data.certification_id))
+                      .data.action_note == request.resource.data.action_note
+                    && getAfter(certificationDoc(request.resource.data.certification_id))
+                      .data.needs_action == false
+                    && getAfter(certificationDoc(request.resource.data.certification_id))
+                      .data.employee_action_notification_id == notificationId;
+      allow update: if isStaff()
+                    && request.resource.data.diff(resource.data).affectedKeys()
+                      .hasOnly(['read', 'read_at', 'updated_at'])
+                    && request.resource.data.read == true
+                    && request.resource.data.read_at is string
+                    && request.resource.data.updated_at is string;
+      allow delete: if false;
     }
 
     match /certification_files/{fileId} {

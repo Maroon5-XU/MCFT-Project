@@ -1228,14 +1228,92 @@ async deleteEmployee(id) {
 
         return updateOne('certifications', id, {
             needs_action: true,
-            action_note: actionNote
+            action_note: actionNote,
+            employee_action_done: false,
+            employee_action_done_at: '',
+            employee_action_notification_id: ''
         });
     },
 
     async clearCertificationNeedsAction(id) {
         return updateOne('certifications', id, {
             needs_action: false,
-            action_note: ''
+            action_note: '',
+            employee_action_done: false,
+            employee_action_done_at: '',
+            employee_action_notification_id: ''
+        });
+    },
+
+    async completeMyCertificationAction(id) {
+        const user = auth.currentUser;
+        if (!user) throw new Error('You must be signed in.');
+
+        const access = await getOne('user_access', user.uid);
+        if (access.role !== 'employee' || !access.employee_id) {
+            throw new Error('This account is not linked to an employee record.');
+        }
+
+        const certification = await getOne('certifications', id);
+        if (certification.employee_id !== access.employee_id) {
+            throw new Error('You can only complete actions on your own certifications.');
+        }
+        if (!certification.needs_action) {
+            throw new Error('There is no pending action for this certification.');
+        }
+
+        const createdAt = nowIso();
+        const notificationRef = fs.collection('notifications').doc();
+        const notification = {
+            type: 'employee_action_done',
+            certification_id: id,
+            certification_name: certification.name || 'Certification',
+            employee_id: access.employee_id,
+            action_note: certification.action_note || '',
+            read: false,
+            created_at: createdAt
+        };
+        const batch = fs.batch();
+        batch.update(fs.collection('certifications').doc(id), {
+            needs_action: false,
+            action_note: '',
+            employee_action_done: true,
+            employee_action_done_at: createdAt,
+            employee_action_notification_id: notificationRef.id,
+            updated_at: createdAt
+        });
+        batch.set(notificationRef, notification);
+        await batch.commit();
+
+        return { id: notificationRef.id, ...notification };
+    },
+
+    async subscribeManagerActionNotifications(onChange, onError) {
+        const user = auth.currentUser;
+        if (!user) throw new Error('You must be signed in.');
+
+        const access = await getOne('user_access', user.uid);
+        if (!['administrator', 'manager'].includes(access.role)) {
+            throw new Error('Only managers can view employee action notifications.');
+        }
+
+        return fs.collection('notifications')
+            .where('read', '==', false)
+            .onSnapshot(snapshot => onChange(snapshot.docs.map(withId)), onError);
+    },
+
+    async markManagerActionNotificationRead(id) {
+        const user = auth.currentUser;
+        if (!user) throw new Error('You must be signed in.');
+
+        const access = await getOne('user_access', user.uid);
+        if (!['administrator', 'manager'].includes(access.role)) {
+            throw new Error('Only managers can dismiss employee action notifications.');
+        }
+
+        return updateOne('notifications', id, {
+            read: true,
+            read_at: nowIso()
         });
     },
 

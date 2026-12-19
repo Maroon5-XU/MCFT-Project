@@ -1,0 +1,50 @@
+.manager-action-notification-list {
+    display: grid;
+    gap: 10px;
+}
+
+.manager-action-notification {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 12px 14px;
+    border: 1px solid var(--border);
+    border-left: 3px solid var(--pink);
+    border-radius: 10px;
+    background: #fff;
+}
+
+.manager-action-notification strong {
+    display: block;
+    color: var(--ink);
+    font-size: 13px;
+}
+
+.manager-action-notification p {
+    margin: 4px 0 0;
+    color: var(--muted);
+    font-size: 12px;
+    overflow-wrap: anywhere;
+}
+
+.manager-action-notification .manager-action-notification-note {
+    color: var(--ink);
+}
+
+.manager-action-notification-error {
+    margin: 0 0 12px;
+    color: var(--red);
+    font-size: 12px;
+}
+
+.manager-action-notification-error[hidden] {
+    display: none;
+}
+
+@media (max-width: 600px) {
+    .manager-action-notification {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+}

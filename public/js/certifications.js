@@ -20,6 +20,8 @@ let allCerts = [];       // every certification record
 let allEmployees = [];   // active employees (for the "Add" dropdown)
 let activeCertDetailId = null;
 let certDetailEvidenceUrl = null;
+let managerActionNotifications = [];
+let managerActionNotificationsUnsubscribe = null;
 
 const escapeHtml = makeSafe;   // shared helper from session.js
 
@@ -64,6 +66,95 @@ function getDaysRemainingLabel(expiresOn) {
 // Finds one certification in allCerts by its id
 function findCert(certId) {
     return allCerts.find(cert => String(cert.id) === String(certId));
+}
+
+function renderManagerActionNotifications() {
+    const panel = document.getElementById('manager-action-notifications');
+    const list = document.getElementById('manager-action-notification-list');
+    const error = document.getElementById('manager-action-notification-error');
+    list.replaceChildren();
+
+    if (managerActionNotifications.length === 0 && error.hidden) {
+        panel.hidden = true;
+        return;
+    }
+
+    panel.hidden = false;
+    for (const notification of managerActionNotifications) {
+        const certification = findCert(notification.certification_id);
+        const employee = certification?.employees || {};
+        const item = document.createElement('article');
+        item.className = 'manager-action-notification';
+
+        const details = document.createElement('div');
+        const title = document.createElement('strong');
+        title.textContent = `${employee.full_name || 'An employee'} marked an action complete`;
+        const certificationName = document.createElement('p');
+        certificationName.textContent =
+            certification?.name || notification.certification_name || 'Certification';
+        details.append(title, certificationName);
+
+        const employeeInfo = [employee.employee_no, employee.department].filter(Boolean).join(' · ');
+        if (employeeInfo) {
+            const employeeMeta = document.createElement('p');
+            employeeMeta.textContent = employeeInfo;
+            details.append(employeeMeta);
+        }
+        if (notification.action_note) {
+            const actionNote = document.createElement('p');
+            actionNote.className = 'manager-action-notification-note';
+            actionNote.textContent = `Requested action: ${notification.action_note}`;
+            details.append(actionNote);
+        }
+
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.className = 'table-btn';
+        button.textContent = certification ? 'Review certification' : 'Mark as read';
+        button.addEventListener('click', async () => {
+            button.disabled = true;
+            error.hidden = true;
+            try {
+                await api.markManagerActionNotificationRead(notification.id);
+                if (certification) openCertDetails(certification.id);
+            } catch (dismissError) {
+                error.textContent = dismissError.message || 'Could not dismiss this notification.';
+                error.hidden = false;
+                button.disabled = false;
+                panel.hidden = false;
+            }
+        });
+
+        item.append(details, button);
+        list.append(item);
+    }
+}
+
+async function subscribeToManagerActionNotifications() {
+    const panel = document.getElementById('manager-action-notifications');
+    const error = document.getElementById('manager-action-notification-error');
+    try {
+        managerActionNotificationsUnsubscribe = await api.subscribeManagerActionNotifications(
+            notifications => {
+                managerActionNotifications = notifications.sort((left, right) =>
+                    String(right.created_at || '').localeCompare(String(left.created_at || ''))
+                );
+                error.hidden = true;
+                renderManagerActionNotifications();
+            },
+            subscriptionError => {
+                error.textContent = subscriptionError.message
+                    || 'Could not load employee action notifications.';
+                error.hidden = false;
+                panel.hidden = false;
+            }
+        );
+    } catch (subscriptionError) {
+        error.textContent = subscriptionError.message
+            || 'Could not load employee action notifications.';
+        error.hidden = false;
+        panel.hidden = false;
+    }
 }
 
 
@@ -721,6 +812,12 @@ document.addEventListener('keydown', function (event) {
     }
 });
 
+window.addEventListener('beforeunload', function () {
+    if (managerActionNotificationsUnsubscribe) {
+        managerActionNotificationsUnsubscribe();
+    }
+});
+
 document.addEventListener('DOMContentLoaded', async function () {
     const user = await checkLogin();
     if (!user) return;
@@ -764,5 +861,6 @@ document.addEventListener('DOMContentLoaded', async function () {
     }
 
     await loadCertifications();
+    await subscribeToManagerActionNotifications();
     if (window.lucide) lucide.createIcons();
 });

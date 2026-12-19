@@ -286,7 +286,33 @@ function createMyCertificationCard(certification) {
         const note = document.createElement('p');
         note.textContent = certification.action_note
             || 'Please contact your manager for more information.';
-        actionNote.append(heading, note);
+        const completeButton = document.createElement('button');
+        completeButton.type = 'button';
+        completeButton.className = 'table-btn employee-action-done';
+        completeButton.textContent = 'Action Done';
+        const completionError = document.createElement('p');
+        completionError.className = 'employee-action-completion-error';
+        completionError.setAttribute('role', 'alert');
+        completionError.hidden = true;
+        completeButton.addEventListener('click', async event => {
+            event.stopPropagation();
+            completeButton.disabled = true;
+            completionError.hidden = true;
+            document.getElementById('employee-action-feedback').hidden = true;
+            try {
+                await api.completeMyCertificationAction(certification.id);
+                const feedback = document.getElementById('employee-action-feedback');
+                feedback.textContent = 'Your manager has been notified that this action is complete.';
+                feedback.hidden = false;
+                await loadMyCertifications();
+            } catch (error) {
+                completionError.textContent = error.message || 'Could not notify your manager.';
+                completionError.hidden = false;
+            } finally {
+                completeButton.disabled = false;
+            }
+        });
+        actionNote.append(heading, note, completeButton, completionError);
         card.append(actionNote);
     }
 
