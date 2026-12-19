@@ -6,6 +6,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>My Certifications | MCFT</title>
     <link rel="stylesheet" href="css/styles.css">
+    <link rel="stylesheet" href="css/employee.css">
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 </head>
 
@@ -45,6 +46,20 @@
         </header>
 
         <section class="dashboard-content">
+            <section class="employee-welcome" aria-label="Employee welcome">
+                <h2>Hello, <span id="employee-welcome-name">Employee</span>!</h2>
+                <p>
+                    ID number: <strong id="employee-welcome-number">--</strong>
+                    <span aria-hidden="true">·</span>
+                    Department: <strong id="employee-welcome-department">Not assigned</strong>
+                </p>
+                <p class="employee-welcome-meta">
+                    Position: <strong id="employee-welcome-position">Not assigned</strong>
+                    <span aria-hidden="true">·</span>
+                    Status: <strong id="employee-welcome-status">Unknown</strong>
+                </p>
+            </section>
+
             <section class="summary-grid emp-summary-grid" aria-label="Certification summary">
                 <article class="summary-card">
                     <div class="card-icon pink"><i data-lucide="award"></i></div>
@@ -72,34 +87,11 @@
                 </article>
             </section>
 
-            <section class="employee-profile-strip" aria-label="Employee profile summary">
-                <div class="employee-profile-detail">
-                    <span>Employee</span>
-                    <strong id="employee-profile-name">Loading...</strong>
-                </div>
-                <div class="employee-profile-detail">
-                    <span>Employee number</span>
-                    <strong id="employee-profile-number">--</strong>
-                </div>
-                <div class="employee-profile-detail">
-                    <span>Department</span>
-                    <strong id="employee-profile-department">--</strong>
-                </div>
-                <div class="employee-profile-detail">
-                    <span>Position</span>
-                    <strong id="employee-profile-position">--</strong>
-                </div>
-                <div class="employee-profile-detail">
-                    <span>Status</span>
-                    <strong id="employee-profile-status">--</strong>
-                </div>
-            </section>
-
             <section class="panel employee-self-certifications" aria-labelledby="my-certifications-heading">
                 <div class="panel-header">
                     <div>
                         <h3 id="my-certifications-heading">Your Certifications</h3>
-                        <p class="panel-subtext" id="my-certifications-employee"></p>
+                        <p class="panel-subtext">Select a certification to edit its details.</p>
                     </div>
                     <div class="employee-self-cert-actions">
                         <div class="search-bar employee-cert-search">
@@ -116,6 +108,10 @@
                             <option value="pending">Pending verification</option>
                             <option value="action">Needs action</option>
                         </select>
+                        <button type="button" class="primary-pill-btn" id="employee-add-certification">
+                            <i data-lucide="plus"></i>
+                            Add Certification
+                        </button>
                     </div>
                 </div>
                 <p class="employee-self-cert-error" id="my-certifications-error" role="alert" hidden></p>
@@ -125,6 +121,71 @@
             </section>
         </section>
     </main>
+
+    <div class="mcft-modal-backdrop" id="employee-certification-modal" style="display:none">
+        <section class="mcft-modal employee-certification-modal" role="dialog" aria-modal="true" aria-labelledby="employee-certification-modal-title">
+            <div class="mcft-modal-header">
+                <h3 id="employee-certification-modal-title">Add Certification</h3>
+                <button type="button" class="icon-btn" id="employee-certification-close" aria-label="Close">&times;</button>
+            </div>
+            <div class="employee-certification-editor-layout">
+                <aside class="employee-certification-evidence" aria-label="Certification evidence preview">
+                    <h4>Evidence</h4>
+                    <div class="employee-certification-evidence-preview" id="employee-certification-evidence-preview"
+                        aria-live="polite">
+                        <p>No evidence attached.</p>
+                    </div>
+                </aside>
+                <form class="mcft-modal-form employee-certification-form" id="employee-certification-form">
+                    <label>
+                        <span>Skill *</span>
+                        <select id="employee-certification-skill" required>
+                            <option value="">Choose a skill...</option>
+                        </select>
+                    </label>
+                    <label>
+                        <span>Training Program *</span>
+                        <select id="employee-certification-program" required>
+                            <option value="">Choose a training program...</option>
+                        </select>
+                    </label>
+                    <label>
+                        <span>Certificate Name *</span>
+                        <input id="employee-certification-name" maxlength="150" required
+                            placeholder="e.g. TESDA Gas Convection Oven Servicing NC II">
+                    </label>
+                    <label>
+                        <span>Issuing Organization</span>
+                        <input id="employee-certification-issuer" maxlength="150"
+                            placeholder="e.g. TESDA, CompTIA, OSHA">
+                    </label>
+                    <div class="cert-date-row">
+                        <label>
+                            <span>Issue Date</span>
+                            <input id="employee-certification-issued" type="date">
+                        </label>
+                        <label>
+                            <span>Expiration Date</span>
+                            <input id="employee-certification-expires" type="date">
+                        </label>
+                    </div>
+                    <label>
+                        <span>Photo / Evidence (PDF, JPG, PNG, or WebP; optional)</span>
+                        <input id="employee-certification-file" type="file"
+                            accept=".pdf,.png,.jpg,.jpeg,.webp">
+                        <small id="employee-certification-file-note">
+                            When editing, leave this blank to keep the current evidence.
+                        </small>
+                    </label>
+                    <p class="modal-error" id="employee-certification-error"></p>
+                    <div class="mcft-modal-actions">
+                        <button type="button" class="table-btn" id="employee-certification-cancel">Cancel</button>
+                        <button type="submit" class="primary-pill-btn" id="employee-certification-submit">Save Certification</button>
+                    </div>
+                </form>
+            </div>
+        </section>
+    </div>
 
     <script src="https://unpkg.com/lucide@1.84.0/dist/umd/lucide.js"></script>
     <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>

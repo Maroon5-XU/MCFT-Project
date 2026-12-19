@@ -54,11 +54,56 @@ service cloud.firestore {
 
     match /certifications/{certificationId} {
       allow read: if isStaff() || isEmployeeFor(resource.data.employee_id);
+      allow create: if role() == 'employee'
+                    && request.resource.data.employee_id
+                      == get(accessDoc()).data.employee_id
+                    && request.resource.data.verified == false
+                    && request.resource.data.needs_action == false
+                    && request.resource.data.name is string
+                    && request.resource.data.name.size() > 0
+                    && request.resource.data.name.size() <= 150;
+      allow update: if isEmployeeFor(resource.data.employee_id)
+                    && request.resource.data.employee_id == resource.data.employee_id
+                    && request.resource.data.diff(resource.data).affectedKeys()
+                      .hasOnly([
+                        'training_program_id',
+                        'name',
+                        'issuer',
+                        'issued_on',
+                        'expires_on',
+                        'evidence_file_id',
+                        'evidence_url',
+                        'updated_at'
+                      ])
+                    && request.resource.data.name is string
+                    && request.resource.data.name.size() > 0
+                    && request.resource.data.name.size() <= 150
+                    && request.resource.data.training_program_id is string
+                    && exists(/databases/$(database)/documents/training_programs/$(request.resource.data.training_program_id))
+                    && request.resource.data.issuer is string
+                    && request.resource.data.issued_on is string
+                    && request.resource.data.expires_on is string
+                    && request.resource.data.updated_at is string
+                    && (!request.resource.data.keys().hasAny(['evidence_file_id'])
+                        || request.resource.data.evidence_file_id == null
+                        || request.resource.data.evidence_file_id is string)
+                    && (!request.resource.data.keys().hasAny(['evidence_url'])
+                        || request.resource.data.evidence_url == null
+                        || request.resource.data.evidence_url is string);
       allow write: if isStaff();
     }
 
     match /certification_files/{fileId} {
       allow read: if isStaff() || isEmployeeFor(resource.data.employee_id);
+      allow create: if role() == 'employee'
+                    && request.resource.data.employee_id
+                      == get(accessDoc()).data.employee_id;
+      allow update: if role() == 'employee'
+                    && resource.data.employee_id
+                      == get(accessDoc()).data.employee_id
+                    && request.resource.data.diff(resource.data).affectedKeys()
+                      .hasOnly(['certification_id', 'updated_at'])
+                    && request.resource.data.certification_id is string;
       allow write: if isStaff();
     }
 

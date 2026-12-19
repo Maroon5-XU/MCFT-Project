@@ -1,0 +1,235 @@
+.employee-welcome {
+    margin-bottom: 20px;
+}
+
+.employee-welcome h2 {
+    margin: 0;
+    color: var(--ink);
+    font-size: 24px;
+}
+
+.employee-welcome p {
+    margin: 8px 0 0;
+    color: var(--muted);
+    font-size: 13px;
+}
+
+.employee-welcome .employee-welcome-meta {
+    font-size: 11px;
+}
+
+.employee-welcome strong {
+    color: var(--ink);
+}
+
+.employee-self-cert-actions {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 8px;
+}
+
+.employee-self-cert-actions select {
+    min-height: 38px;
+}
+
+.employee-cert-search {
+    width: 220px;
+}
+
+.employee-self-cert-list {
+    display: grid;
+    gap: 12px;
+}
+
+.employee-self-cert-card {
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+    min-width: 0;
+    padding: 16px;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    background: #fff;
+    cursor: pointer;
+    transition: border-color .15s ease, box-shadow .15s ease;
+}
+
+.employee-self-cert-card:hover,
+.employee-self-cert-card:focus-visible {
+    border-color: var(--pink);
+    box-shadow: 0 4px 14px rgba(226, 27, 135, .12);
+    outline: none;
+}
+
+.employee-self-cert-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+
+.employee-self-cert-header h4 {
+    min-width: 0;
+    margin: 0;
+    color: var(--ink);
+    font-size: 16px;
+    overflow-wrap: anywhere;
+}
+
+.employee-self-cert-badges {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+}
+
+.employee-self-cert-program {
+    margin: 0;
+    color: var(--muted);
+    font-size: 12px;
+}
+
+.employee-self-cert-meta {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+    margin: 0;
+}
+
+.employee-self-cert-meta > div {
+    min-width: 0;
+}
+
+.employee-self-cert-meta dt {
+    color: var(--muted);
+    font-size: 10px;
+    font-weight: 600;
+}
+
+.employee-self-cert-meta dd {
+    margin: 3px 0 0;
+    color: var(--ink);
+    font-size: 12px;
+    overflow-wrap: anywhere;
+}
+
+.employee-self-cert-error {
+    margin: 0 0 12px;
+    padding: 10px 12px;
+    border: 1px solid #fecaca;
+    border-radius: 8px;
+    background: #fef2f2;
+    color: #b91c1c;
+    font-size: 12px;
+}
+
+.employee-self-cert-error[hidden] {
+    display: none;
+}
+
+.mcft-modal.employee-certification-modal {
+    width: min(1120px, calc(100vw - 32px));
+    max-width: 1120px;
+}
+
+.employee-certification-editor-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
+    align-items: start;
+    gap: 18px;
+}
+
+.employee-certification-evidence {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    gap: 10px;
+}
+
+.employee-certification-evidence h4 {
+    margin: 0;
+    color: var(--ink);
+    font-size: 13px;
+}
+
+.employee-certification-evidence-preview {
+    display: grid;
+    min-height: 360px;
+    place-items: center;
+    overflow: hidden;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background: #f7f8fa;
+}
+
+.employee-certification-evidence-preview p {
+    margin: 16px;
+    color: var(--muted);
+    font-size: 12px;
+    text-align: center;
+}
+
+.employee-certification-evidence-preview img {
+    display: block;
+    max-width: 100%;
+    max-height: min(540px, calc(100vh - 260px));
+    object-fit: contain;
+}
+
+.employee-certification-evidence-preview iframe {
+    display: block;
+    width: 100%;
+    height: 540px;
+    border: 0;
+    background: #fff;
+}
+
+.employee-certification-form {
+    min-width: 0;
+}
+
+@media (max-width: 1000px) {
+    .employee-self-cert-actions {
+        width: 100%;
+        justify-content: flex-start;
+    }
+
+    .employee-cert-search {
+        width: min(220px, 100%);
+    }
+}
+
+@media (max-width: 700px) {
+    .mcft-modal.employee-certification-modal {
+        max-height: calc(100vh - 24px);
+        padding: 16px;
+    }
+
+    .employee-certification-editor-layout {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .employee-certification-evidence-preview {
+        min-height: 240px;
+    }
+
+    .employee-certification-evidence-preview iframe {
+        height: 320px;
+    }
+}
+
+@media (max-width: 600px) {
+    .employee-self-cert-actions {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .employee-cert-search {
+        width: 100%;
+    }
+
+    .employee-self-cert-meta {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}

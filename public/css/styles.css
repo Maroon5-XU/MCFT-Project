@@ -1689,134 +1689,6 @@ td a {
     grid-template-columns: repeat(4, minmax(0, 1fr));
 }
 
-.employee-profile-strip {
-    display: grid;
-    grid-template-columns: repeat(5, minmax(0, 1fr));
-    gap: 1px;
-    overflow: hidden;
-    border: 1px solid var(--border);
-    border-radius: var(--radius);
-    background: var(--border);
-}
-
-.employee-profile-detail {
-    min-width: 0;
-    padding: 14px;
-    background: var(--surface);
-}
-
-.employee-profile-detail span {
-    display: block;
-    margin-bottom: 4px;
-    color: var(--muted);
-    font-size: 10px;
-    font-weight: 600;
-}
-
-.employee-profile-detail strong {
-    display: block;
-    color: var(--ink);
-    font-size: 12px;
-    overflow-wrap: anywhere;
-}
-
-.employee-self-cert-actions {
-    display: flex;
-    align-items: center;
-    justify-content: flex-end;
-    gap: 8px;
-}
-
-.employee-self-cert-actions select {
-    min-height: 38px;
-}
-
-.employee-cert-search {
-    width: 220px;
-}
-
-.employee-self-cert-list {
-    display: grid;
-    gap: 12px;
-}
-
-.employee-self-cert-card {
-    display: flex;
-    flex-direction: column;
-    gap: 9px;
-    min-width: 0;
-    padding: 16px;
-    border: 1px solid var(--border);
-    border-radius: 12px;
-    background: #fff;
-}
-
-.employee-self-cert-header {
-    display: flex;
-    align-items: flex-start;
-    justify-content: space-between;
-    gap: 12px;
-    flex-wrap: wrap;
-}
-
-.employee-self-cert-header h4 {
-    min-width: 0;
-    margin: 0;
-    color: var(--ink);
-    font-size: 16px;
-    overflow-wrap: anywhere;
-}
-
-.employee-self-cert-badges {
-    display: flex;
-    gap: 6px;
-    flex-wrap: wrap;
-}
-
-.employee-self-cert-program {
-    margin: 0;
-    color: var(--muted);
-    font-size: 12px;
-}
-
-.employee-self-cert-meta {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 12px;
-    margin: 0;
-}
-
-.employee-self-cert-meta > div {
-    min-width: 0;
-}
-
-.employee-self-cert-meta dt {
-    color: var(--muted);
-    font-size: 10px;
-    font-weight: 600;
-}
-
-.employee-self-cert-meta dd {
-    margin: 3px 0 0;
-    color: var(--ink);
-    font-size: 12px;
-    overflow-wrap: anywhere;
-}
-
-.employee-self-cert-error {
-    margin: 0 0 12px;
-    padding: 10px 12px;
-    border: 1px solid #fecaca;
-    border-radius: 8px;
-    background: #fef2f2;
-    color: #b91c1c;
-    font-size: 12px;
-}
-
-.employee-self-cert-error[hidden] {
-    display: none;
-}
-
 .cert-date-row {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -1918,19 +1790,6 @@ td a {
         grid-template-columns: repeat(2, minmax(0, 1fr));
     }
 
-    .employee-profile-strip {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
-
-    .employee-self-cert-actions {
-        width: 100%;
-        justify-content: flex-start;
-    }
-
-    .employee-cert-search {
-        width: min(220px, 100%);
-    }
-
     .dashboard-grid,
     .lower-grid {
         grid-template-columns: minmax(0, 1fr);
@@ -2008,19 +1867,6 @@ td a {
         grid-template-columns: minmax(0, 1fr);
     }
 
-    .employee-profile-strip {
-        grid-template-columns: minmax(0, 1fr);
-    }
-
-    .employee-self-cert-actions {
-        flex-direction: column;
-        align-items: stretch;
-    }
-
-    .employee-cert-search {
-        width: 100%;
-    }
-
     .topbar {
         flex-direction: column;
         align-items: flex-start;
@@ -2091,10 +1937,6 @@ td a {
     }
 
     .cert-detail-grid {
-        grid-template-columns: minmax(0, 1fr);
-    }
-
-    .employee-self-cert-meta {
         grid-template-columns: minmax(0, 1fr);
     }
 

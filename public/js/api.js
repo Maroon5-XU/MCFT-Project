@@ -1134,6 +1134,93 @@ async deleteEmployee(id) {
         };
     },
 
+    async addMyCertification(values, file) {
+        const user = auth.currentUser;
+        if (!user) throw new Error('You must be signed in.');
+
+        const access = await getOne('user_access', user.uid);
+        if (access.role !== 'employee' || !access.employee_id) {
+            throw new Error('This account is not linked to an employee record.');
+        }
+
+        const name = String(values.name || '').trim();
+        const programId = String(values.training_program_id || '').trim();
+        if (!name) throw new Error('Certificate name is required.');
+        if (!programId) throw new Error('Training program is required.');
+
+        const [employee, program] = await Promise.all([
+            getOne('employees', access.employee_id),
+            getOne('training_programs', programId)
+        ]);
+        if (!employee || !program) throw new Error('The selected employee or program is invalid.');
+
+        if (values.issued_on && values.expires_on && values.expires_on < values.issued_on) {
+            throw new Error('Expiration date cannot be earlier than the issue date.');
+        }
+
+        const fileId = file
+            ? await this.saveEvidenceFile(access.employee_id, file)
+            : null;
+
+        try {
+            const certification = await insertOne('certifications', {
+                employee_id: access.employee_id,
+                training_program_id: programId,
+                name,
+                issuer: String(values.issuer || '').trim(),
+                issued_on: values.issued_on || '',
+                expires_on: values.expires_on || '',
+                verified: false,
+                needs_action: false,
+                action_note: '',
+                evidence_file_id: fileId
+            });
+
+            if (fileId) {
+                await fs.collection('certification_files').doc(fileId)
+                    .update({ certification_id: certification.id });
+            }
+            return certification;
+        } catch (error) {
+            if (fileId) await deleteOne('certification_files', fileId).catch(() => {});
+            throw error;
+        }
+    },
+
+    async updateMyCertification(id, values, file) {
+        const user = auth.currentUser;
+        if (!user) throw new Error('You must be signed in.');
+
+        const access = await getOne('user_access', user.uid);
+        if (access.role !== 'employee' || !access.employee_id) {
+            throw new Error('This account is not linked to an employee record.');
+        }
+
+        const name = String(values.name || '').trim();
+        const programId = String(values.training_program_id || '').trim();
+        if (!name) throw new Error('Certificate name is required.');
+        if (!programId) throw new Error('Training program is required.');
+
+        const certification = await getOne('certifications', id);
+        if (!certification || certification.employee_id !== access.employee_id) {
+            throw new Error('You can only edit your own certifications.');
+        }
+
+        const program = await getOne('training_programs', programId);
+        if (!program) throw new Error('The selected training program is invalid.');
+        if (values.issued_on && values.expires_on && values.expires_on < values.issued_on) {
+            throw new Error('Expiration date cannot be earlier than the issue date.');
+        }
+
+        return this.updateCertification(id, {
+            training_program_id: programId,
+            name,
+            issuer: String(values.issuer || '').trim(),
+            issued_on: values.issued_on || '',
+            expires_on: values.expires_on || ''
+        }, file);
+    },
+
     async setCertificationNeedsAction(id, note) {
         const actionNote = String(note || '').trim();
         if (!actionNote) throw new Error('Add a note for the employee.');

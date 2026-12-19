@@ -22,56 +22,214 @@ function safeEmployeeEvidenceUrl(value) {
     } catch (error) {
         return '';
     }
+}
 
-    let employeeCertificationRows = [];
+let employeeCertificationRows = [];
+let employeeCatalogPrograms = [];
+let editingEmployeeCertificationId = null;
+let employeeEvidencePreviewUrl = null;
+let employeeEvidencePreviewRequest = 0;
 
-    function matchesEmployeeCertificationFilter(certification, filter, searchText) {
-        const validity = getMyCertificationValidity(certification).toLowerCase();
-        const searchable = [
-            certification.name,
-            certification.issuer,
-            certification.skill,
-            certification.training_program
-        ].filter(Boolean).join(' ').toLowerCase();
+function showEmployeeEvidencePreviewMessage(message) {
+    const preview = document.getElementById('employee-certification-evidence-preview');
+    const text = document.createElement('p');
+    text.textContent = message;
+    preview.replaceChildren(text);
+}
 
-        const matchesSearch = !searchText || searchable.includes(searchText);
-        let matchesFilter = true;
-        if (filter === 'active') matchesFilter = validity === 'active';
-        if (filter === 'expiring') matchesFilter = validity === 'expiring';
-        if (filter === 'expired') matchesFilter = validity === 'expired';
-        if (filter === 'verified') matchesFilter = certification.verified === true;
-        if (filter === 'pending') matchesFilter = certification.verified !== true;
-        if (filter === 'action') matchesFilter = certification.needs_action === true;
+function clearEmployeeEvidencePreview() {
+    employeeEvidencePreviewRequest += 1;
+    if (employeeEvidencePreviewUrl) {
+        URL.revokeObjectURL(employeeEvidencePreviewUrl);
+        employeeEvidencePreviewUrl = null;
+    }
+    showEmployeeEvidencePreviewMessage('No evidence attached.');
+}
 
-        return matchesSearch && matchesFilter;
+async function loadEmployeeEvidencePreview(certification) {
+    const evidenceUrl = certification.evidence_url
+        ? safeEmployeeEvidenceUrl(certification.evidence_url)
+        : '';
+    if (!certification.evidence_file_id && !evidenceUrl) {
+        showEmployeeEvidencePreviewMessage('No evidence attached.');
+        return;
     }
 
-    function renderFilteredEmployeeCertifications() {
-        const list = document.getElementById('my-certifications-list');
-        const filter = document.getElementById('employee-certification-filter').value;
-        const searchText = document.getElementById('employee-certification-search').value.trim().toLowerCase();
-        const visible = employeeCertificationRows.filter(certification =>
-            matchesEmployeeCertificationFilter(certification, filter, searchText)
-        );
+    const requestId = ++employeeEvidencePreviewRequest;
+    showEmployeeEvidencePreviewMessage('Loading evidence...');
 
-        list.replaceChildren();
-        if (visible.length === 0) {
-            const empty = document.createElement('p');
-            empty.className = 'muted-text';
-            empty.textContent = employeeCertificationRows.length === 0
-                ? 'No certifications have been recorded for you yet.'
-                : 'No certifications match the selected filter.';
-            list.append(empty);
-            return;
+    let objectUrl = null;
+    try {
+        let sourceUrl = evidenceUrl;
+        let contentType = '';
+        let fileName = '';
+        if (certification.evidence_file_id) {
+            const file = await api.getEvidenceFile(certification.evidence_file_id);
+            contentType = file.contentType;
+            fileName = file.fileName;
+            objectUrl = URL.createObjectURL(new Blob([file.bytes], { type: contentType }));
+            sourceUrl = objectUrl;
         }
 
-        visible.forEach(certification => list.append(createMyCertificationCard(certification)));
+        if (requestId !== employeeEvidencePreviewRequest) {
+            if (objectUrl) URL.revokeObjectURL(objectUrl);
+            return;
+        }
+        employeeEvidencePreviewUrl = objectUrl;
+
+        const path = fileName || new URL(sourceUrl, location.href).pathname;
+        const isImage = contentType.startsWith('image/')
+            || /\.(png|jpe?g|webp)$/i.test(path);
+        let previewContent;
+        if (isImage) {
+            previewContent = document.createElement('img');
+            previewContent.alt = 'Certification evidence';
+            previewContent.src = sourceUrl;
+            previewContent.onerror = () => {
+                if (requestId === employeeEvidencePreviewRequest) {
+                    showEmployeeEvidencePreviewMessage('Could not display this evidence image.');
+                }
+            };
+        } else {
+            previewContent = document.createElement('iframe');
+            previewContent.title = 'Certification evidence preview';
+            previewContent.loading = 'lazy';
+            previewContent.referrerPolicy = 'no-referrer';
+            previewContent.src = sourceUrl;
+        }
+        document.getElementById('employee-certification-evidence-preview')
+            .replaceChildren(previewContent);
+    } catch (error) {
+        if (objectUrl) {
+            URL.revokeObjectURL(objectUrl);
+            if (employeeEvidencePreviewUrl === objectUrl) employeeEvidencePreviewUrl = null;
+        }
+        if (requestId === employeeEvidencePreviewRequest) {
+            showEmployeeEvidencePreviewMessage(error.message || 'Could not load evidence preview.');
+        }
     }
+}
+
+function openEmployeeCertificationModal(certification = null) {
+    const form = document.getElementById('employee-certification-form');
+    form.reset();
+    editingEmployeeCertificationId = certification ? certification.id : null;
+    clearEmployeeEvidencePreview();
+
+    const modal = document.getElementById('employee-certification-modal');
+    modal.style.display = 'flex';
+    document.getElementById('employee-certification-error').textContent = '';
+    document.getElementById('employee-certification-modal-title').textContent =
+        certification ? 'Edit Certification' : 'Add Certification';
+    document.getElementById('employee-certification-submit').textContent =
+        certification ? 'Save Changes' : 'Save Certification';
+
+    if (certification) {
+        const skillSelect = document.getElementById('employee-certification-skill');
+        skillSelect.value = certification.skill_id || '';
+        filterEmployeeCertificationPrograms();
+        document.getElementById('employee-certification-program').value =
+            certification.training_program_id || '';
+        document.getElementById('employee-certification-name').value = certification.name || '';
+        document.getElementById('employee-certification-issuer').value = certification.issuer || '';
+        document.getElementById('employee-certification-issued').value = certification.issued_on || '';
+        document.getElementById('employee-certification-expires').value = certification.expires_on || '';
+        loadEmployeeEvidencePreview(certification);
+    }
+}
+
+function closeEmployeeCertificationModal() {
+    document.getElementById('employee-certification-modal').style.display = 'none';
+    clearEmployeeEvidencePreview();
+}
+
+async function loadEmployeeCertificationCatalog() {
+    const skillSelect = document.getElementById('employee-certification-skill');
+    const programSelect = document.getElementById('employee-certification-program');
+
+    try {
+        const [skills, programs] = await Promise.all([
+            api.getSkills(),
+            api.getTrainingPrograms()
+        ]);
+        employeeCatalogPrograms = programs;
+        skillSelect.replaceChildren(new Option('Choose a skill...', ''));
+        skills.forEach(skill => skillSelect.add(new Option(skill.name, skill.id)));
+        programSelect.replaceChildren(new Option('Choose a training program...', ''));
+    } catch (error) {
+        document.getElementById('employee-certification-error').textContent =
+            error.message || 'Could not load certification options.';
+    }
+}
+
+function filterEmployeeCertificationPrograms() {
+    const skillId = document.getElementById('employee-certification-skill').value;
+    const programSelect = document.getElementById('employee-certification-program');
+    programSelect.replaceChildren(new Option('Choose a training program...', ''));
+
+    employeeCatalogPrograms
+        .filter(program => program.skill_id === skillId)
+        .forEach(program => programSelect.add(new Option(program.name, program.id)));
+}
+
+function matchesEmployeeCertificationFilter(certification, filter, searchText) {
+    const validity = getMyCertificationValidity(certification).toLowerCase();
+    const searchable = [
+        certification.name,
+        certification.issuer,
+        certification.skill,
+        certification.training_program
+    ].filter(Boolean).join(' ').toLowerCase();
+
+    const matchesSearch = !searchText || searchable.includes(searchText);
+    let matchesFilter = true;
+    if (filter === 'active') matchesFilter = validity === 'active';
+    if (filter === 'expiring') matchesFilter = validity === 'expiring';
+    if (filter === 'expired') matchesFilter = validity === 'expired';
+    if (filter === 'verified') matchesFilter = certification.verified === true;
+    if (filter === 'pending') matchesFilter = certification.verified !== true;
+    if (filter === 'action') matchesFilter = certification.needs_action === true;
+
+    return matchesSearch && matchesFilter;
+}
+
+function renderFilteredEmployeeCertifications() {
+    const list = document.getElementById('my-certifications-list');
+    const filter = document.getElementById('employee-certification-filter').value;
+    const searchText = document.getElementById('employee-certification-search').value.trim().toLowerCase();
+    const visible = employeeCertificationRows.filter(certification =>
+        matchesEmployeeCertificationFilter(certification, filter, searchText)
+    );
+
+    list.replaceChildren();
+    if (visible.length === 0) {
+        const empty = document.createElement('p');
+        empty.className = 'muted-text';
+        empty.textContent = employeeCertificationRows.length === 0
+            ? 'No certifications have been recorded for you yet.'
+            : 'No certifications match the selected filter.';
+        list.append(empty);
+        return;
+    }
+
+    visible.forEach(certification => list.append(createMyCertificationCard(certification)));
 }
 
 function createMyCertificationCard(certification) {
     const card = document.createElement('article');
     card.className = 'employee-self-cert-card';
+    card.tabIndex = 0;
+    card.setAttribute('aria-label', `Edit certification ${certification.name || 'Certification'}`);
+    card.setAttribute('aria-keyshortcuts', 'Enter Space');
+    card.addEventListener('click', event => {
+        if (event.target.closest('a, button')) return;
+        openEmployeeCertificationModal(certification);
+    });
+    card.addEventListener('keydown', event => {
+        if (event.target !== card || !['Enter', ' '].includes(event.key)) return;
+        event.preventDefault();
+        openEmployeeCertificationModal(certification);
+    });
 
     const header = document.createElement('div');
     header.className = 'employee-self-cert-header';
@@ -132,26 +290,6 @@ function createMyCertificationCard(certification) {
         card.append(actionNote);
     }
 
-    const evidenceUrl = certification.evidence_url
-        ? safeEmployeeEvidenceUrl(certification.evidence_url)
-        : '';
-    if (certification.evidence_file_id || evidenceUrl) {
-        const evidence = document.createElement('a');
-        evidence.className = 'evidence-link';
-        evidence.href = evidenceUrl || '#';
-        evidence.textContent = 'View evidence';
-        if (evidenceUrl) {
-            evidence.target = '_blank';
-            evidence.rel = 'noopener';
-        } else {
-            evidence.addEventListener('click', event => {
-                event.preventDefault();
-                viewEvidence(certification.evidence_file_id);
-            });
-        }
-        card.append(evidence);
-    }
-
     return card;
 }
 
@@ -173,15 +311,11 @@ async function loadMyCertifications() {
 
         employeeCertificationRows = certifications;
 
-        showText('my-certifications-employee', [
-            employee.full_name,
-            employee.employee_no
-        ].filter(Boolean).join(' · '));
-        showText('employee-profile-name', employee.full_name || 'Employee');
-        showText('employee-profile-number', employee.employee_no || '--');
-        showText('employee-profile-department', employee.department || 'Not assigned');
-        showText('employee-profile-position', employee.position || 'Not assigned');
-        showText('employee-profile-status', employee.status || 'Unknown');
+        showText('employee-welcome-name', employee.full_name || 'Employee');
+        showText('employee-welcome-number', employee.employee_no || '--');
+        showText('employee-welcome-department', employee.department || 'Not assigned');
+        showText('employee-welcome-position', employee.position || 'Not assigned');
+        showText('employee-welcome-status', employee.status || 'Unknown');
 
         showText('employee-total-certifications', certifications.length);
         showText('employee-verified-certifications', verifiedCount);
@@ -209,6 +343,68 @@ document.addEventListener('DOMContentLoaded', async () => {
         .addEventListener('input', renderFilteredEmployeeCertifications);
     document.getElementById('employee-certification-filter')
         .addEventListener('change', renderFilteredEmployeeCertifications);
+    document.getElementById('employee-add-certification')
+        .addEventListener('click', openEmployeeCertificationModal);
+    document.getElementById('employee-certification-close')
+        .addEventListener('click', closeEmployeeCertificationModal);
+    document.getElementById('employee-certification-cancel')
+        .addEventListener('click', closeEmployeeCertificationModal);
+    document.getElementById('employee-certification-modal')
+        .addEventListener('click', event => {
+            if (event.target.id === 'employee-certification-modal') closeEmployeeCertificationModal();
+        });
+    document.getElementById('employee-certification-skill')
+        .addEventListener('change', filterEmployeeCertificationPrograms);
+    document.getElementById('employee-certification-form')
+        .addEventListener('submit', async event => {
+            event.preventDefault();
+            const form = event.currentTarget;
+            const error = document.getElementById('employee-certification-error');
+            const submit = document.getElementById('employee-certification-submit');
+            const issuedOn = document.getElementById('employee-certification-issued').value;
+            const expiresOn = document.getElementById('employee-certification-expires').value;
+            const certificationId = editingEmployeeCertificationId;
+            const file = document.getElementById('employee-certification-file').files[0];
+            error.textContent = '';
+
+            if (expiresOn && issuedOn && expiresOn < issuedOn) {
+                error.textContent = 'Expiration date cannot be earlier than the issue date.';
+                return;
+            }
+
+            submit.disabled = true;
+            submit.textContent = 'Saving...';
+            try {
+                const values = {
+                    training_program_id: document.getElementById('employee-certification-program').value,
+                    name: document.getElementById('employee-certification-name').value,
+                    issuer: document.getElementById('employee-certification-issuer').value,
+                    issued_on: issuedOn,
+                    expires_on: expiresOn
+                };
+                if (certificationId) {
+                    await api.updateMyCertification(certificationId, values, file);
+                } else {
+                    await api.addMyCertification(values, file);
+                }
+                form.reset();
+                editingEmployeeCertificationId = null;
+                closeEmployeeCertificationModal();
+                await loadMyCertifications();
+            } catch (saveError) {
+                error.textContent = saveError.message || (
+                    certificationId
+                        ? 'Could not update certification.'
+                        : 'Could not add certification.'
+                );
+            } finally {
+                submit.disabled = false;
+                submit.textContent = editingEmployeeCertificationId
+                    ? 'Save Changes'
+                    : 'Save Certification';
+            }
+        });
+    await loadEmployeeCertificationCatalog();
     await loadMyCertifications();
     if (window.lucide) lucide.createIcons();
 });

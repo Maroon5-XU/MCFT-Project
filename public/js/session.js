@@ -370,7 +370,7 @@ function setupProfileEditor() {
     });
 }
 
-function openProfileEditor() {
+async function openProfileEditor() {
     const info = currentAccessInfo || {};
     document.getElementById('profile-first-name').value = info.firstName || info.first_name || '';
     document.getElementById('profile-last-name').value = info.lastName || info.last_name || '';
@@ -379,6 +379,16 @@ function openProfileEditor() {
     document.getElementById('profile-role').value = (info.role || 'User').replace(/^./, c => c.toUpperCase());
     document.getElementById('profile-phone').value = '';
     document.getElementById('profile-department').value = '';
+
+    if (info.role === 'employee') {
+        try {
+            const result = await api.getMyCertifications();
+            document.getElementById('profile-department').value =
+                result.employee.department || 'Not assigned';
+        } catch (error) {
+            document.getElementById('profile-department').value = 'Not assigned';
+        }
+    }
     document.getElementById('profile-edit-error').textContent = '';
     updateUserAvatar(
         info.firstName || info.first_name || '',
