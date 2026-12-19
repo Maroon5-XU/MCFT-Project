@@ -1449,9 +1449,9 @@ async deleteEmployee(id) {
 
     async getManagerReportData() {
         await loadOrgLookups();
-        const [employeeRows, certs, skills, programs, training] = await Promise.all([
+        const [employeeRows, certs, skills, programs] = await Promise.all([
             listAll('employees'), listAll('certifications'), listAll('skills'),
-            listAll('training_programs'), listAll('training_records')
+            listAll('training_programs')
         ]);
         const employees = employeeRows.map(normalizeEmployee);
         const today = localDateString();
@@ -1471,7 +1471,7 @@ async deleteEmployee(id) {
             const covered = members.filter(e => !(withoutCerts.some(x => x.id === e.id))).length;
             return { name, employees: members.length, certified: covered, coverage: percent(covered, members.length) };
         });
-        return { employees, active, certs, skills, programs, training, withoutCerts, expiring, expired, pending, departmentRows };
+        return { employees, active, certs, skills, programs, withoutCerts, expiring, expired, pending, departmentRows };
     },
 
     async getSkills() {

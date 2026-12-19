@@ -442,4 +442,11 @@
     };
     if (window.lucide) lucide.createIcons();
   }
-})().catch(error => console.error('Page initialization failed:', error));
+})().catch(error => {
+  console.error('Page initialization failed:', error);
+  const reportError = document.getElementById('reports-load-error');
+  if (reportError) {
+    reportError.textContent = `Manager reports could not load: ${error.message || 'Unexpected error.'}`;
+    reportError.hidden = false;
+  }
+});

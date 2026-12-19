@@ -2107,6 +2107,16 @@ td a {
     white-space: normal;
 }
 .skill-program-list li { padding: 3px 0; overflow-wrap: anywhere; }
+.report-load-error {
+    margin: 0;
+    padding: 12px 14px;
+    border: 1px solid #fecaca;
+    border-radius: 10px;
+    background: #fef2f2;
+    color: #b91c1c;
+    font-size: 13px;
+}
+.report-load-error[hidden] { display: none; }
 .report-summary { margin-top: 18px; }
 .report-clock-card {
     display: grid;
