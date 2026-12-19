@@ -2116,6 +2116,12 @@ td a {
     color: #b91c1c;
     font-size: 13px;
 }
+.report-load-status {
+    margin: 0 0 12px;
+    color: #64748b;
+    font-size: 13px;
+}
+.report-load-status[hidden] { display: none; }
 .report-load-error[hidden] { display: none; }
 .report-summary { margin-top: 18px; }
 .report-clock-card {

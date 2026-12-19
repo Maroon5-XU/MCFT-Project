@@ -1,6 +1,12 @@
 
 (async function () {
-  const page = location.pathname.split('/').pop();
+  const page = location.pathname.split('/').filter(Boolean).pop()?.toLowerCase() || '';
+  const isReportsPage = Boolean(document.getElementById('report-current-date'));
+  const reportLoadStatus = document.getElementById('reports-load-status');
+  if (reportLoadStatus) {
+    reportLoadStatus.textContent = 'Checking account access...';
+    reportLoadStatus.hidden = false;
+  }
   const user = await checkLogin();
   if (!user) return;
   setupLogoutButton();
@@ -99,7 +105,8 @@
     renderSkills(); renderPrograms();
   }
 
-  if (page === 'reports.html') {
+  if (page === 'reports.html' || isReportsPage) {
+    if (reportLoadStatus) reportLoadStatus.textContent = 'Loading report data...';
     const data = await api.getManagerReportData();
     const reportDate = $('report-current-date');
     const reportTime = $('report-current-time');
@@ -441,9 +448,12 @@
       doc.save(`mcft-daily-report-${reportDate}.pdf`);
     };
     if (window.lucide) lucide.createIcons();
+    if (reportLoadStatus) reportLoadStatus.hidden = true;
   }
 })().catch(error => {
   console.error('Page initialization failed:', error);
+  const reportLoadStatus = document.getElementById('reports-load-status');
+  if (reportLoadStatus) reportLoadStatus.hidden = true;
   const reportError = document.getElementById('reports-load-error');
   if (reportError) {
     reportError.textContent = `Manager reports could not load: ${error.message || 'Unexpected error.'}`;
