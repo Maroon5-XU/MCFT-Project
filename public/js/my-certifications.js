@@ -22,6 +22,51 @@ function safeEmployeeEvidenceUrl(value) {
     } catch (error) {
         return '';
     }
+
+    let employeeCertificationRows = [];
+
+    function matchesEmployeeCertificationFilter(certification, filter, searchText) {
+        const validity = getMyCertificationValidity(certification).toLowerCase();
+        const searchable = [
+            certification.name,
+            certification.issuer,
+            certification.skill,
+            certification.training_program
+        ].filter(Boolean).join(' ').toLowerCase();
+
+        const matchesSearch = !searchText || searchable.includes(searchText);
+        let matchesFilter = true;
+        if (filter === 'active') matchesFilter = validity === 'active';
+        if (filter === 'expiring') matchesFilter = validity === 'expiring';
+        if (filter === 'expired') matchesFilter = validity === 'expired';
+        if (filter === 'verified') matchesFilter = certification.verified === true;
+        if (filter === 'pending') matchesFilter = certification.verified !== true;
+        if (filter === 'action') matchesFilter = certification.needs_action === true;
+
+        return matchesSearch && matchesFilter;
+    }
+
+    function renderFilteredEmployeeCertifications() {
+        const list = document.getElementById('my-certifications-list');
+        const filter = document.getElementById('employee-certification-filter').value;
+        const searchText = document.getElementById('employee-certification-search').value.trim().toLowerCase();
+        const visible = employeeCertificationRows.filter(certification =>
+            matchesEmployeeCertificationFilter(certification, filter, searchText)
+        );
+
+        list.replaceChildren();
+        if (visible.length === 0) {
+            const empty = document.createElement('p');
+            empty.className = 'muted-text';
+            empty.textContent = employeeCertificationRows.length === 0
+                ? 'No certifications have been recorded for you yet.'
+                : 'No certifications match the selected filter.';
+            list.append(empty);
+            return;
+        }
+
+        visible.forEach(certification => list.append(createMyCertificationCard(certification)));
+    }
 }
 
 function createMyCertificationCard(certification) {
@@ -121,26 +166,29 @@ async function loadMyCertifications() {
         const employee = result.employee;
         const certifications = result.certifications || [];
         const actionCount = certifications.filter(cert => cert.needs_action).length;
+        const verifiedCount = certifications.filter(cert => cert.verified).length;
+        const expiringCount = certifications.filter(cert =>
+            getMyCertificationValidity(cert) === 'Expiring'
+        ).length;
+
+        employeeCertificationRows = certifications;
 
         showText('my-certifications-employee', [
             employee.full_name,
             employee.employee_no
         ].filter(Boolean).join(' · '));
-        showText('my-certifications-count', `${certifications.length} certification${certifications.length === 1 ? '' : 's'}`);
-        showText('my-certifications-action-count', `${actionCount} need${actionCount === 1 ? 's' : ''} action`);
+        showText('employee-profile-name', employee.full_name || 'Employee');
+        showText('employee-profile-number', employee.employee_no || '--');
+        showText('employee-profile-department', employee.department || 'Not assigned');
+        showText('employee-profile-position', employee.position || 'Not assigned');
+        showText('employee-profile-status', employee.status || 'Unknown');
 
-        list.replaceChildren();
-        if (certifications.length === 0) {
-            const empty = document.createElement('p');
-            empty.className = 'muted-text';
-            empty.textContent = 'No certifications have been recorded for you yet.';
-            list.append(empty);
-            return;
-        }
+        showText('employee-total-certifications', certifications.length);
+        showText('employee-verified-certifications', verifiedCount);
+        showText('employee-expiring-certifications', expiringCount);
+        showText('employee-action-certifications', actionCount);
 
-        certifications.forEach(certification => {
-            list.append(createMyCertificationCard(certification));
-        });
+        renderFilteredEmployeeCertifications();
     } catch (loadError) {
         list.replaceChildren();
         error.textContent = loadError.message || 'Could not load your certifications.';
@@ -157,6 +205,10 @@ document.addEventListener('DOMContentLoaded', async () => {
     }
 
     setupLogoutButton();
+    document.getElementById('employee-certification-search')
+        .addEventListener('input', renderFilteredEmployeeCertifications);
+    document.getElementById('employee-certification-filter')
+        .addEventListener('change', renderFilteredEmployeeCertifications);
     await loadMyCertifications();
     if (window.lucide) lucide.createIcons();
 });

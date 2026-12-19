@@ -1109,12 +1109,14 @@ async deleteEmployee(id) {
             throw new Error('This account is not linked to an employee record.');
         }
 
-        const [employee, certifications, programRows, skillRows] = await Promise.all([
+        await loadOrgLookups();
+        const [employeeRow, certifications, programRows, skillRows] = await Promise.all([
             getOne('employees', access.employee_id),
             listWhere('certifications', 'employee_id', access.employee_id),
             listAll('training_programs'),
             listAll('skills')
         ]);
+        const employee = normalizeEmployee(employeeRow);
         const programs = withSkillNames(programRows, skillRows);
 
         return {

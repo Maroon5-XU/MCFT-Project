@@ -45,15 +45,77 @@
         </header>
 
         <section class="dashboard-content">
+            <section class="summary-grid emp-summary-grid" aria-label="Certification summary">
+                <article class="summary-card">
+                    <div class="card-icon pink"><i data-lucide="award"></i></div>
+                    <p>Total Certifications</p>
+                    <h2 id="employee-total-certifications">--</h2>
+                    <span>Recorded certificates</span>
+                </article>
+                <article class="summary-card">
+                    <div class="card-icon blue"><i data-lucide="badge-check"></i></div>
+                    <p>Verified</p>
+                    <h2 id="employee-verified-certifications">--</h2>
+                    <span>Approved records</span>
+                </article>
+                <article class="summary-card">
+                    <div class="card-icon yellow"><i data-lucide="clock-alert"></i></div>
+                    <p>Expiring</p>
+                    <h2 id="employee-expiring-certifications">--</h2>
+                    <span>Within 30 days</span>
+                </article>
+                <article class="summary-card">
+                    <div class="card-icon red"><i data-lucide="circle-alert"></i></div>
+                    <p>Need Action</p>
+                    <h2 id="employee-action-certifications">--</h2>
+                    <span>Manager follow-up</span>
+                </article>
+            </section>
+
+            <section class="employee-profile-strip" aria-label="Employee profile summary">
+                <div class="employee-profile-detail">
+                    <span>Employee</span>
+                    <strong id="employee-profile-name">Loading...</strong>
+                </div>
+                <div class="employee-profile-detail">
+                    <span>Employee number</span>
+                    <strong id="employee-profile-number">--</strong>
+                </div>
+                <div class="employee-profile-detail">
+                    <span>Department</span>
+                    <strong id="employee-profile-department">--</strong>
+                </div>
+                <div class="employee-profile-detail">
+                    <span>Position</span>
+                    <strong id="employee-profile-position">--</strong>
+                </div>
+                <div class="employee-profile-detail">
+                    <span>Status</span>
+                    <strong id="employee-profile-status">--</strong>
+                </div>
+            </section>
+
             <section class="panel employee-self-certifications" aria-labelledby="my-certifications-heading">
                 <div class="panel-header">
                     <div>
                         <h3 id="my-certifications-heading">Your Certifications</h3>
                         <p class="panel-subtext" id="my-certifications-employee"></p>
                     </div>
-                    <div class="employee-self-cert-summary">
-                        <span id="my-certifications-count">0 certifications</span>
-                        <strong id="my-certifications-action-count">0 need action</strong>
+                    <div class="employee-self-cert-actions">
+                        <div class="search-bar employee-cert-search">
+                            <i data-lucide="search"></i>
+                            <input id="employee-certification-search" type="search"
+                                placeholder="Search certifications..." aria-label="Search certifications">
+                        </div>
+                        <select id="employee-certification-filter" aria-label="Filter certifications">
+                            <option value="all">All statuses</option>
+                            <option value="active">Active</option>
+                            <option value="expiring">Expiring</option>
+                            <option value="expired">Expired</option>
+                            <option value="verified">Verified</option>
+                            <option value="pending">Pending verification</option>
+                            <option value="action">Needs action</option>
+                        </select>
                     </div>
                 </div>
                 <p class="employee-self-cert-error" id="my-certifications-error" role="alert" hidden></p>
