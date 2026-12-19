@@ -289,7 +289,7 @@ function createMyCertificationCard(certification) {
         const completeButton = document.createElement('button');
         completeButton.type = 'button';
         completeButton.className = 'table-btn employee-action-done';
-        completeButton.textContent = 'Action Done';
+        completeButton.textContent = 'Action complete';
         const completionError = document.createElement('p');
         completionError.className = 'employee-action-completion-error';
         completionError.setAttribute('role', 'alert');
