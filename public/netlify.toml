@@ -1,0 +1,4 @@
+# The site's static files live in this folder (the project's base directory).
+# Publish this folder itself so index.html is served at the site root.
+[build]
+  publish = "."
